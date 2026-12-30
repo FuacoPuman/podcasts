@@ -95,6 +95,7 @@ iOS duerme las apps web poco después de una pausa. Para que respondan los AirPo
 | `novedades.json` | Versión publicada y cambios que salen en el aviso |
 | `manifest.webmanifest` | Nombre y aspecto de la app instalada |
 | `icon-*.png`, `apple-touch-icon*.png` | Iconos |
+| `tests/`, `playwright.config.js`, `package.json` | Pruebas; la app no las necesita |
 
 ### Probarla en el ordenador
 
@@ -103,6 +104,17 @@ python3 -m http.server 8000
 ```
 
 Abre <http://localhost:8000>.
+
+### Pruebas
+
+Hace falta [Node](https://nodejs.org). La primera vez:
+
+```sh
+npm ci
+npx playwright install chromium-headless-shell webkit
+```
+
+Después, `npm test`. Comprueban las pestañas, la búsqueda, los perfiles, la cola, las copias de seguridad, los gestos y el teclado, sin depender de internet. También se pasan en GitHub con cada cambio, aunque un fallo no impide que se publique: pásalas antes de subirlo.
 
 ### Publicar una versión
 

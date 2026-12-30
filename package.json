@@ -1,0 +1,11 @@
+{
+  "name": "podcasts-tests",
+  "private": true,
+  "description": "Pruebas de la app. La app no necesita compilarse ni instalar nada.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
