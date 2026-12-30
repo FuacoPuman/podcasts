@@ -1,25 +1,30 @@
-# Podcasts (versión web)
+<img src="icon-192.png" alt="" width="96" height="96">
 
-Es una app web de un solo archivo (`index.html`), sin servidor ni cuentas. Busca en el catálogo de Apple Podcasts de España. Tus favoritos, la cola y lo que llevas escuchado se guardan en el propio navegador del móvil.
+# Podcasts de Tito
+
+Reproductor de podcasts en español, con radio y televisión en directo, pensado para el iPhone. Es una app web en un solo archivo (`index.html`): sin servidor propio, sin cuentas y sin nada que compilar.
+
+**[Abrir la app](https://fuacopuman.github.io/podcasts/)** · [Versiones](https://github.com/FuacoPuman/podcasts/releases)
+
+## Qué hace
+
+- **Podcasts**: busca en el catálogo de Apple Podcasts de España, con los más escuchados, novedades de tus favoritos y vistas previas.
+- **Reproductor**: cola, velocidad, capítulos, temporizador de apagado y AirPlay.
+- **Sin conexión**: descarga episodios y escúchalos sin internet.
+- **Radio y TV**: canales y emisoras en directo, con guía de programación.
+- **Spotify**: programas que solo están allí, dentro de su reproductor oficial.
+- **Perfiles**: hasta 6, cada uno con su lista, historial, descargas, progreso y cola.
+- **A tu gusto**: tema oscuro, claro o automático, y copia de seguridad en un archivo.
+
+Los favoritos, la cola y lo que llevas escuchado se guardan en el navegador de tu dispositivo.
 
 ## Ponerla en el iPhone
 
-Necesita estar en una dirección https. Cualquiera de estas opciones es gratis:
-
-- **GitHub Pages**: crea un repo, sube los 5 archivos y activa Settings > Pages (rama `main`, carpeta raíz). Te dará una URL del tipo `https://tuusuario.github.io/podcasts/`.
-- **Cloudflare Pages** o **Netlify**: arrastra la carpeta en su panel web.
-
-Luego, en el iPhone:
-
-1. Abre la URL en Safari.
+1. Abre <https://fuacopuman.github.io/podcasts/> en Safari.
 2. Toca Compartir > **Añadir a pantalla de inicio**.
 3. Ábrela desde el icono. Se ve a pantalla completa, como una app.
 
-## Archivos
-
-- `index.html`: la app entera.
-- `sw.js`: permite los avisos de nuevos episodios.
-- `manifest.webmanifest`, `icon-180.png`, `icon-192.png`, `icon-512.png`: icono y nombre en la pantalla de inicio.
+Para actualizarla, ciérrala del todo y vuelve a abrirla con conexión.
 
 ## Avisos
 
@@ -39,12 +44,12 @@ El botón de emisión del reproductor abre el selector de AirPlay del iPhone (al
 ## Notas
 
 - Si borras los datos de Safari, se borran también los favoritos y la cola.
-- Los podcasts exclusivos de Spotify, Podimo o Audible no se pueden escuchar aquí.
+- Los podcasts exclusivos de Podimo o Audible no se pueden escuchar aquí. Los de Spotify, sí, con [algunos límites](#podcasts-que-solo-están-en-spotify).
 - Cada podcast muestra sus últimos 200 episodios.
 
 ## Cola, vista y orden
 
-- En el reproductor, desliza hacia arriba (o toca «Cola y opciones») para ver la cola y las opciones. Desliza hacia abajo para cerrarlo.
+- En el reproductor, desliza hacia arriba (o toca «Cola y opciones») para ver la cola y las opciones. Desliza hacia abajo para cerrarlo: el panel sigue al dedo.
 - En Biblioteca > Mi lista puedes elegir mosaico o lista, y el orden: Mi orden, Nombre A-Z o Más recientes. En lista y con «Mi orden», arrastra ☰ para recolocar. Se guarda en cada perfil.
 - La descripción se lee del propio podcast. Si su servidor no lo permite desde la web, se enseña el último episodio.
 
@@ -54,7 +59,7 @@ iOS duerme las apps web poco después de una pausa. Para que respondan los AirPo
 
 ## Radio y TV
 
-- `directo.json` es la lista de canales y emisoras. Sale de TDTChannels (github.com/LaQuay/TDTChannels, licencia Apache 2.0), adaptada para esta app, y se renueva sola una vez al día.
+- `directo.json` es la lista de canales y emisoras. Sale de TDTChannels (<https://github.com/LaQuay/TDTChannels>, licencia Apache 2.0), adaptada para esta app, y se renueva sola una vez al día.
 - Las búsquedas de radio se completan con radio-browser.info.
 - Los canales sin señal abierta (Atresmedia, Mediaset, Telemadrid y otros) se abren en su web oficial.
 - La tele se pone a pantalla completa al girar el móvil o con el botón «Pantalla completa».
@@ -62,7 +67,7 @@ iOS duerme las apps web poco después de una pausa. Para que respondan los AirPo
 
 ## Guía de televisión
 
-- La programación sale de github.com/raulfdeztdo/epg, que la publica cada mañana con unos dos días de margen. La app la descarga como mucho cada 6 horas (menos de 1 MB) y la guarda en el móvil.
+- La programación sale de <https://github.com/raulfdeztdo/epg>, que la publica cada mañana con unos dos días de margen. La app la descarga como mucho cada 6 horas (menos de 1 MB) y la guarda en el móvil.
 
 ## Copia de seguridad y capítulos
 
@@ -77,6 +82,35 @@ iOS duerme las apps web poco después de una pausa. Para que respondan los AirPo
 - «Lo último en Spotify» pone siempre el episodio más reciente, aunque todavía no esté en la lista. La lista y los avisos solo se actualizan al cambiar `spotify.json`.
 - Para otro programa: pega en el buscador su enlace (open.spotify.com/show/…). De esos solo se puede poner el último episodio.
 
-## Novedades de la app
+## Desarrollo
 
-`novedades.json` lleva la versión y la lista de cambios que salen en el aviso. En cada versión se cambia `v` ahí y `VERSION` en `index.html`; tienen que coincidir.
+### Archivos
+
+| Archivo | Para qué sirve |
+| --- | --- |
+| `index.html` | La app entera: HTML, CSS y JavaScript |
+| `sw.js` | Avisos, uso sin conexión y carátulas de lo descargado |
+| `directo.json` | Lista de canales y emisoras |
+| `spotify.json` | Programas de Spotify con sus episodios |
+| `novedades.json` | Versión publicada y cambios que salen en el aviso |
+| `manifest.webmanifest` | Nombre y aspecto de la app instalada |
+| `icon-*.png`, `apple-touch-icon*.png` | Iconos |
+
+### Probarla en el ordenador
+
+```sh
+python3 -m http.server 8000
+```
+
+Abre <http://localhost:8000>.
+
+### Publicar una versión
+
+1. Cambia `v` en `novedades.json` y `VERSION` en `index.html`. Tienen que coincidir.
+2. Escribe los cambios en `items`, dentro de `novedades.json`. Son los que salen en el aviso de la app.
+3. Súbelo a `main`. GitHub Pages lo publica solo, normalmente en un minuto.
+4. Crea la versión en GitHub con la misma etiqueta, por ejemplo `2026-12-30c`.
+
+### Tener tu propia copia
+
+Haz un fork y activa Settings > Pages (rama `main`, carpeta raíz). También sirve cualquier alojamiento con https, como Cloudflare Pages o Netlify.
