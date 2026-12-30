@@ -512,6 +512,9 @@ a.pbtn{text-decoration:none}
 .pvbar b{display:block;font-size:13.5px;font-weight:650}
 .pvbar .full{min-height:34px;padding:0 12px;border-radius:5px;background:var(--acc);color:#fff;font-weight:700;font-size:13.5px;flex:none}
 .pvbar .ib{color:var(--pink);width:36px;height:36px}
+/* Con el teclado abierto, iOS descoloca lo que va fijo abajo: se esconde hasta que se cierra */
+.tabs,.mini,.pvbar{transition:opacity .2s,visibility .2s}
+body.kb .tabs,body.kb .mini,body.kb .pvbar{opacity:0;visibility:hidden;pointer-events:none}
 .pvbar .pvp{position:absolute;left:0;bottom:0;height:3px;background:var(--acc);width:0;transition:width .25s linear}
 </style>
 <div class="pvbar hidden" id="pvbar">
@@ -649,6 +652,7 @@ a.pbtn{text-decoration:none}
 #up-sheet .qi{margin:0 -18px;padding:0 4px 0 18px}
 #up-sheet .esg{border-top:0;margin-top:8px;padding-top:4px}
 .sheet.open{transform:none}
+.dragging{transition:none!important;will-change:transform,opacity}
 .grab{width:38px;height:5px;border-radius:3px;background:var(--ink3);opacity:.5;margin:0 auto 14px}
 .sheet h3{font-size:21px;font-weight:800;margin-bottom:14px}
 .lbl{font-size:13px;font-weight:700;color:var(--ink2);margin:0 0 8px 2px}
@@ -2343,7 +2347,7 @@ function playAt(e, t) {
 
 /* ---------- Novedades de la app ----------
    novedades.json lleva la versión publicada y qué cambia. Al cambiar de versión sale un aviso; al cerrarlo no vuelve a salir. */
-const VERSION = '2026-12-30b';
+const VERSION = '2026-12-30c';
 let news = null;
 async function checkNews() {
   try {
@@ -2724,24 +2728,95 @@ $('#p-sleep').addEventListener('click', () => openSheet('sleep'));
 const seekEl = $('#p-seek');
 seekEl.addEventListener('input', () => { scrubbing = true; renderTime(); });
 seekEl.addEventListener('change', () => { scrubbing = false; seek(+seekEl.value); });
-/* Gestos: en el reproductor, arriba abre la cola y abajo lo cierra; los paneles se cierran hacia abajo */
-const swipe = (el, end) => {
-  let a = null;
+/* Gestos: en el reproductor, arriba abre la cola y abajo lo cierra; los paneles se cierran hacia abajo.
+   El panel sigue al dedo y, al soltar, la transición de su CSS lo lleva desde ahí hasta su sitio. */
+const dragPanel = (el, close, { up = false, ok = () => true } = {}) => {
+  const scrim = $('#scrim');
+  let a = null, raf = 0, seen = null;
+  const paint = () => {
+    raf = 0; if (!a?.p) return;
+    a.p.style.transform = `translateY(${a.pos}px)`;
+    if (a.p.matches('.sheet')) scrim.style.opacity = 1 - a.pos / a.h;
+  };
+  const claim = (dir, y) => {
+    const p = dir === 'up' ? $('#up-sheet') : el;
+    let from = 0;
+    if (dir === 'up') openSheet('up');
+    else from = new DOMMatrix(getComputedStyle(p).transform).m42; // por si aún se estaba moviendo
+    p.classList.add('dragging');
+    if (p.matches('.sheet')) scrim.classList.add('dragging');
+    const h = p.offsetHeight || 1;
+    Object.assign(a, { dir, p, h, y0: y, from: dir === 'up' ? h : from, pos: dir === 'up' ? h : from });
+    paint();
+  };
+  const settle = open => {
+    const { p, dir } = a;
+    cancelAnimationFrame(raf); paint();
+    p.offsetHeight; // fija la posición actual como punto de partida
+    p.classList.remove('dragging'); scrim.classList.remove('dragging');
+    p.style.transform = ''; scrim.style.opacity = '';
+    a = null;
+    if (!open) dir === 'up' ? closeSheets() : close();
+  };
+  const cancel = () => { if (a?.p) settle(a.dir !== 'up'); a = null; };
+  const move = e => {
+    if (!a || e === seen) return;
+    seen = e;
+    const t = e.touches[0], dx = t.clientX - a.x, dy = t.clientY - a.y;
+    if (!a.p) {
+      const dir = dy > 0 && a.top ? 'down' : dy < 0 && up && a.bot ? 'up' : '';
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) { if (dir && Math.abs(dy) > Math.abs(dx) && e.cancelable) e.preventDefault(); return; }
+      if (!dir || !e.cancelable || Math.abs(dy) <= 1.3 * Math.abs(dx)) { a = null; return; }
+      claim(dir, t.clientY);
+    }
+    if (e.cancelable) e.preventDefault();
+    const dt = e.timeStamp - a.t;
+    if (dt > 0) { a.v = .3 * a.v + .7 * (t.clientY - a.ly) / dt; a.t = e.timeStamp; a.ly = t.clientY; }
+    a.pos = Math.min(a.h, Math.max(0, a.from + t.clientY - a.y0));
+    raf ||= requestAnimationFrame(paint);
+  };
+  const end = e => {
+    if (!a?.p) { a = null; return; }
+    if (e.cancelable) e.preventDefault();
+    const v = e.timeStamp - a.t > 80 ? 0 : a.v, far = a.pos / a.h; // v en px/ms
+    settle(a.dir === 'up' ? v < -.35 || far < .75 && v < .3 : !(v > .35 || far > .25 && v > -.3));
+  };
   el.addEventListener('touchstart', e => {
-    const w = e.target.closest('.pwrap,.lvw,#sp-wrap') || el;
-    a = e.touches.length > 1 || e.target.closest('input,.grip,select') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY, top: w.scrollTop <= 1, bot: w.scrollTop + w.clientHeight >= w.scrollHeight - 2 };
+    cancel();
+    if (e.touches.length > 1 || e.target.closest('input,.grip,select') || !ok()) return;
+    const w = e.target.closest('.pwrap,.lvw,#sp-wrap') || el, t = e.touches[0];
+    a = { x: t.clientX, y: t.clientY, ly: t.clientY, t: e.timeStamp, v: 0, top: w.scrollTop <= 1, bot: w.scrollTop + w.clientHeight >= w.scrollHeight - 2 };
+    // Si el panel se repinta a mitad del gesto, los eventos solo le llegan al elemento tocado
+    if (e.target !== el) {
+      e.target.addEventListener('touchmove', move, { passive: false });
+      e.target.addEventListener('touchend', end, { passive: false });
+      e.target.addEventListener('touchcancel', cancel);
+    }
   }, { passive: true });
-  el.addEventListener('touchend', e => {
-    if (!a) return;
-    const t = e.changedTouches[0], dy = t.clientY - a.y, s = a; a = null;
-    if (Math.abs(dy) > 1.3 * Math.abs(t.clientX - s.x)) end(dy, s);
-  }, { passive: true });
-  el.addEventListener('touchcancel', () => { a = null; }, { passive: true });
+  el.addEventListener('touchmove', move, { passive: false });
+  el.addEventListener('touchend', end, { passive: false });
+  el.addEventListener('touchcancel', cancel);
 };
-swipe($('#spot'), (dy, st) => { if (dy > 110 && st.top) closeSp(); });
-swipe($('#live'), (dy, st) => { if (dy > 110 && st.top && !$('#live').classList.contains('max')) closeLive(); });
-swipe($('#player'), (dy, s) => { if (dy < -55 && s.bot) openSheet('up'); else if (dy > 110 && s.top) closePlayer(); });
-document.querySelectorAll('.sheet').forEach(el => swipe(el, (dy, s) => { if (dy > 80 && s.top) closeSheets(); }));
+dragPanel($('#spot'), closeSp);
+dragPanel($('#live'), closeLive, { ok: () => !$('#live').classList.contains('max') });
+dragPanel($('#player'), closePlayer, { up: true });
+document.querySelectorAll('.sheet').forEach(el => dragPanel(el, () => closeSheets()));
+
+/* Teclado: se cierra al desplazar los resultados, y las barras de abajo se esconden mientras está abierto */
+const touchMQ = matchMedia('(hover: none) and (pointer: coarse)'), vv = window.visualViewport;
+const typing = () => !!document.activeElement?.matches('input:not([type=range]):not([type=file]),textarea');
+const kbSync = () => document.body.classList.toggle('kb', touchMQ.matches && typing() && !!vv && document.documentElement.clientHeight - vv.height * vv.scale > 120);
+let kbT = 0, kbY = null;
+const kbLater = ms => { clearTimeout(kbT); kbT = setTimeout(kbSync, ms); };
+document.addEventListener('focusin', () => { if (touchMQ.matches && typing()) { document.body.classList.add('kb'); kbLater(900); } });
+document.addEventListener('focusout', () => kbLater(400));
+vv?.addEventListener('resize', () => kbLater(120));
+document.addEventListener('touchstart', e => { kbY = e.touches.length > 1 || e.target.closest('input') ? null : e.touches[0].clientY; }, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (kbY === null || Math.abs(e.touches[0].clientY - kbY) < 8) return;
+  kbY = null;
+  if (document.activeElement?.matches('#q,#lq,#hfilter,#filter')) document.activeElement.blur();
+}, { passive: true });
 $('#scrim').addEventListener('click', () => closeSheets());
 $('#presets').addEventListener('click', e => { const b = e.target.closest('[data-min]'); if (b) startSleep(+b.dataset.min); });
 $('#sleep-end').addEventListener('click', sleepAtEnd);
