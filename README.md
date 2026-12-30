@@ -2,7 +2,7 @@
 
 # Podcasts de Tito
 
-Reproductor de podcasts en español, con radio y televisión en directo, pensado para el iPhone. Es una app web en un solo archivo (`index.html`): sin servidor propio, sin cuentas y sin nada que compilar.
+Reproductor de podcasts en español, con radio y televisión en directo, pensado para el iPhone. Es una app web en un solo archivo (`index.html`): sin cuentas y sin nada que compilar. Solo los avisos con la app cerrada usan un pequeño servidor.
 
 **[Abrir la app](https://fuacopuman.github.io/podcasts/)** · [Versiones](https://github.com/FuacoPuman/podcasts/releases)
 
@@ -28,7 +28,9 @@ Para actualizarla, ciérrala del todo y vuelve a abrirla con conexión.
 
 ## Avisos
 
-En iPhone, los avisos solo funcionan si abres la app desde el icono de la pantalla de inicio. Actívalos en Novedades o en Ajustes. La app busca episodios nuevos al abrirla y cada vez que vuelves a ella. Para recibir avisos con la app cerrada haría falta un pequeño servidor.
+En iPhone, los avisos solo funcionan si abres la app desde el icono de la pantalla de inicio. Actívalos en Novedades o en Ajustes. La app busca episodios nuevos al abrirla y cada vez que vuelves a ella.
+
+También pueden llegar con la app cerrada, normalmente en una media hora. Hace falta un pequeño servidor (carpeta `worker/`), cuya dirección se pega una vez en Ajustes > Avisos de nuevos episodios. El servidor mira el RSS de tus podcasts y avisa al móvil. Solo recibe el nombre y el RSS de los podcasts sin silenciar del perfil activo, y la dirección a la que enviar los avisos: ni historial ni perfiles. Al desactivarlos en Ajustes, se borra todo. Los podcasts de Spotify solo avisan al abrir la app.
 
 ## Descargas y sin conexión
 
@@ -95,6 +97,7 @@ iOS duerme las apps web poco después de una pausa. Para que respondan los AirPo
 | `novedades.json` | Versión publicada y cambios que salen en el aviso |
 | `manifest.webmanifest` | Nombre y aspecto de la app instalada |
 | `icon-*.png`, `apple-touch-icon*.png` | Iconos |
+| `worker/` | Servidor de los avisos con la app cerrada (Cloudflare Workers y D1) |
 | `tests/`, `playwright.config.js`, `package.json` | Pruebas; la app no las necesita |
 
 ### Probarla en el ordenador
@@ -115,6 +118,20 @@ npx playwright install chromium-headless-shell webkit
 ```
 
 Después, `npm test`. Comprueban las pestañas, la búsqueda, los perfiles, la cola, las copias de seguridad, los gestos y el teclado, sin depender de internet. También se pasan en GitHub con cada cambio, aunque un fallo no impide que se publique: pásalas antes de subirlo.
+
+Las del servidor de avisos no necesitan instalar nada: `npm run test:worker`.
+
+### Servidor de avisos
+
+Cabe en el plan gratuito de Cloudflare. Para tener el tuyo, desde `worker/`:
+
+1. Copia `wrangler.example.jsonc` como `wrangler.jsonc`, que git ignora, y entra con `npx wrangler login` (por SSH, añade `--device`).
+2. `npx wrangler d1 create TU-SERVIDOR`. Pon su `database_id` y la dirección de tu app en `wrangler.jsonc`.
+3. `npx wrangler d1 execute TU-SERVIDOR --remote --file schema.sql` y `npx wrangler deploy`.
+4. Crea un par de claves P-256 y guarda la privada en formato JWK con `npx wrangler secret put VAPID_JWK`.
+5. En la app, ve a Ajustes, toca «Activar» en los avisos y pega la dirección del servidor.
+
+Para publicar cambios basta `npx wrangler deploy`. Ni la clave, ni la dirección del servidor, ni los datos de la cuenta van en el repositorio.
 
 ### Publicar una versión
 

@@ -751,7 +751,7 @@ body.kb .tabs,body.kb .mini,body.kb .pvbar{opacity:0;visibility:hidden;pointer-e
   <input type="file" id="bk-file" accept=".json,application/json" hidden>
   <p class="lbl" style="margin-top:22px">Avisos de nuevos episodios</p>
   <div id="notif-set"></div>
-  <p class="hint">La app comprueba si hay episodios nuevos de tus favoritos al abrirla y cada vez que vuelves a ella. Puedes silenciar un podcast con la campana de su ficha.</p>
+  <p class="hint">La app busca episodios nuevos al abrirla. Con un servidor de avisos llegan también con la app cerrada, en una media hora; para eso se le envían los nombres de los podcasts del perfil activo. Los de Spotify solo avisan al abrir la app. Puedes silenciar un podcast con la campana de su ficha.</p>
 </div>
 <div class="who hidden" id="who" role="dialog" aria-modal="true" aria-label="¿Quién escucha?">
   <div class="whotop"><span class="brand"><img src="icon-192.png" alt="" width="28" height="28"><span>Podcasts de Tito</span></span><span class="sp"></span><button class="tbtn" id="who-edit">Editar</button><button class="ib hidden" id="who-close" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button></div>
@@ -1022,9 +1022,9 @@ const isStandalone = () => matchMedia('(display-mode: standalone)').matches || n
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 async function notifyNew() {
   if (!notifSupported() || Notification.permission !== 'granted') return;
-  const fresh = newEps().filter(e => !notified.includes(e.id));
-  if (!fresh.length) return;
-  try {
+  const all = newEps().filter(e => !notified.includes(e.id)), fresh = all.filter(e => !pushCovers(e.showId));
+  if (!all.length) return;
+  if (fresh.length) try {
     const reg = await navigator.serviceWorker.ready;
     if (fresh.length > 3) {
       await reg.showNotification(`${fresh.length} episodios nuevos`, { body: fresh.slice(0, 3).map(e => e.show).join(', ') + '…', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'nuevos', data: { tab: 'new' } });
@@ -1032,7 +1032,7 @@ async function notifyNew() {
       for (const e of fresh) await reg.showNotification(e.show, { body: e.title, icon: e.art || 'icon-192.png', badge: 'icon-192.png', tag: e.id, data: { tab: 'new' } });
     }
   } catch {}
-  notified = [...notified, ...fresh.map(e => e.id)].slice(-400); LS.set('notified', notified);
+  notified = [...notified, ...all.map(e => e.id)].slice(-400); LS.set('notified', notified);
 }
 async function enableNotifs() {
   if (!notifSupported()) return toast(isIOS && !isStandalone() ? 'Abre la app desde la pantalla de inicio para activar avisos' : 'Este navegador no admite avisos', 'bell');
@@ -1040,9 +1040,75 @@ async function enableNotifs() {
   if (r === 'granted') {
     notified = [...new Set([...notified, ...newEps().map(e => e.id)])]; LS.set('notified', notified);
     try { const reg = await navigator.serviceWorker.ready; reg.showNotification('Avisos activados', { body: 'Te avisaremos de los nuevos episodios de tus favoritos.', icon: 'icon-192.png', tag: 'ok' }); } catch {}
-    toast('Avisos activados', 'bell'); updateBadges();
+    if (pushSupported() && pushSrv) await enablePush(); else toast('Avisos activados', 'bell');
+    updateBadges();
   } else toast('No se han activado los avisos', 'bell-off');
   render(); renderNotifSet();
+}
+/* Avisos con la app cerrada: un servidor propio (carpeta worker/) mira el RSS de los favoritos y avisa por Web Push.
+   Solo recibe el nombre y el RSS de los podcasts sin silenciar del perfil activo. push.ids son los que ya cubre él, para no avisar dos veces. */
+/* La dirección del servidor no va en el código: se pega una vez en Ajustes y se queda en el dispositivo, con su clave pública. */
+let pushSrv = GLS.get('pushSrv', null);
+let push = GLS.get('push', null), pushT, pushBusy = false, pushAgain = false;
+const savePush = v => { push = v; GLS.set('push', v); };
+const pushSupported = () => notifSupported() && 'PushManager' in window;
+const pushOn = () => !!push?.on && !!pushSrv && pushSupported() && Notification.permission === 'granted';
+const pushCovers = id => pushOn() && push.ok && (push.ids || []).includes(id);
+const pushSend = (method, b) => fetch(pushSrv.url + '/sub', { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(b), credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => { if (!r.ok) throw new Error(r.status); });
+async function pushSub() {
+  const reg = await navigator.serviceWorker.ready;
+  return await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(pushSrv.key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)) });
+}
+/* Dirección del RSS de cada podcast, según Apple. Se guarda una semana */
+async function rssOf(list) {
+  const rss = GLS.get('rss', {}), todo = list.filter(f => !rss[f.id] || Date.now() - rss[f.id].at > 7 * 864e5);
+  for (let i = 0; i < todo.length; i += 50) {
+    const part = todo.slice(i, i + 50), r = await jsonp('https://itunes.apple.com/lookup?country=ES&entity=podcast&id=' + part.map(f => f.id).join(','));
+    for (const f of part) { const u = (r.results || []).find(x => x.collectionId === +f.id)?.feedUrl; rss[f.id] = { u: u ? u.replace(/^http:/, 'https:') : rss[f.id]?.u || '', at: Date.now() }; }
+  }
+  if (todo.length) GLS.set('rss', rss);
+  return rss;
+}
+async function syncPush(force) {
+  if (!pushOn() || navigator.onLine === false) return false;
+  if (pushBusy) { pushAgain = true; return false; }
+  pushBusy = true;
+  try {
+    const list = favs.filter(f => !isSp(f) && !muted.includes(f.id)).slice(0, 100), sub = (await pushSub()).toJSON(), rss = await rssOf(list);
+    const ok = list.filter(f => rss[f.id]?.u), feeds = ok.map(f => ({ url: rss[f.id].u, name: f.title || 'Podcast' }));
+    const sig = JSON.stringify([sub.endpoint, feeds]);
+    if (force || !push.ok || push.sig !== sig || Date.now() - push.at > 864e5) {
+      await pushSend('PUT', { endpoint: sub.endpoint, keys: sub.keys, feeds });
+      if (push?.on) savePush({ on: true, ok: true, at: Date.now(), sig, ids: ok.map(f => f.id) });
+    }
+    return true;
+  } catch { if (push?.on) savePush({ ...push, ok: false }); return false; } // sin servidor, la app avisa al abrirla, como siempre
+  finally { pushBusy = false; if (pushAgain) { pushAgain = false; pushSoon(); } }
+}
+function pushSoon() { clearTimeout(pushT); if (push?.on) pushT = setTimeout(syncPush, 1500); }
+async function askPushSrv() {
+  const t = prompt('Pega la dirección de tu servidor de avisos (https://…)', ''); if (!t?.trim()) return false;
+  try {
+    const u = new URL(t.trim()); if (u.protocol !== 'https:') throw 0;
+    const r = await fetch(u.origin + '/key', { credentials: 'omit', referrerPolicy: 'no-referrer' }), key = r.ok ? (await r.text()).trim() : '';
+    if (!/^[\w-]{87}$/.test(key)) throw 0;
+    pushSrv = { url: u.origin, key }; GLS.set('pushSrv', pushSrv); return true;
+  } catch { toast('Esa dirección no responde como un servidor de avisos', 'x'); return false; }
+}
+async function enablePush() {
+  if (!pushSrv && !await askPushSrv()) return;
+  savePush({ on: true, ok: false });
+  const ok = await syncPush(true);
+  toast(ok ? 'Avisos activados, también con la app cerrada' : 'De momento, los avisos solo llegarán al abrir la app', ok ? 'bell' : 'x');
+  render(); renderNotifSet();
+}
+async function disablePush() {
+  clearTimeout(pushT); savePush({ on: false });
+  renderNotifSet(); toast('Los avisos solo llegarán al abrir la app', 'bell-off');
+  try {
+    const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (!sub) return;
+    const endpoint = sub.endpoint; await sub.unsubscribe(); await pushSend('DELETE', { endpoint }); // si no llega, el servidor la borra al ver que ha caducado
+  } catch {}
 }
 function notifState() {
   if (!notifSupported()) return isIOS && !isStandalone() ? 'home' : 'no';
@@ -1051,7 +1117,10 @@ function notifState() {
 function renderNotifSet() {
   const st = notifState();
   const [t, s, btn] = {
-    granted: ['Avisos activados', 'Recibirás un aviso por cada episodio nuevo.', ''],
+    granted: !pushSupported() ? ['Avisos activados', 'Recibirás un aviso por cada episodio nuevo al abrir la app.', '']
+      : !push?.on ? ['Avisos al abrir la app', pushSrv ? 'Actívalos también para cuando esté cerrada.' : 'Para recibirlos con la app cerrada hace falta la dirección de un servidor de avisos.', `<button class="pbtn" data-act="push-on">Activar</button>`]
+      : push.ok ? ['Avisos activados', 'También con la app cerrada.', `<button class="gbtn" data-act="push-off">Desactivar</button>`]
+      : ['Avisos al abrir la app', 'No se ha podido conectar con el servidor de avisos.', `<button class="pbtn" data-act="push-on">Reintentar</button>`],
     denied: ['Avisos bloqueados', 'Actívalos en Ajustes del iPhone > Notificaciones > Podcasts.', ''],
     home: ['Añade la app a la pantalla de inicio', 'En iPhone, los avisos solo funcionan desde el icono de la pantalla de inicio.', ''],
     no: ['No disponible', 'Este navegador no admite avisos.', ''],
@@ -1059,7 +1128,7 @@ function renderNotifSet() {
   }[st] || [];
   $('#notif-set').innerHTML = `<div class="setrow">${ico(st === 'granted' ? 'bell' : 'bell-off')}<span class="tx"><b>${t}</b><small>${s}</small></span>${btn}</div>`;
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) loadFeed(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadFeed(); pushSoon(); } });
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
   navigator.serviceWorker.addEventListener?.('message', e => { if (e.data?.tab) showTab(e.data.tab); });
@@ -1139,6 +1208,7 @@ function renderNew() {
   let h = offlineNote();
   const st = notifState();
   if (favs.length && st === 'default') h += `<div class="notif">${ico('bell')}<span><b>Avísame de los estrenos</b><small>Recibe un aviso con cada episodio nuevo.</small></span><button class="pbtn" data-act="notif-on">Activar</button></div>`;
+  else if (favs.length && st === 'granted' && pushSupported() && pushSrv && !push) h += `<div class="notif">${ico('bell')}<span><b>Avisos con la app cerrada</b><small>Entérate de cada episodio nuevo sin abrir la app.</small></span><button class="pbtn" data-act="push-on">Activar</button></div>`;
   else if (favs.length && st === 'home') h += `<div class="notif">${ico('bell')}<span><b>¿Quieres avisos?</b><small>Añade la app a la pantalla de inicio (Compartir > Añadir a pantalla de inicio) y ábrela desde allí.</small></span></div>`;
   const eps = feedEps();
   if (!favs.length) h += emptyBox('spark', 'Aquí verás los estrenos', 'Añade podcasts a Mi lista y te enseñaremos sus episodios nuevos en cuanto salgan.', `<button class="pbtn" data-act="explore">${ico('search')}Buscar podcasts</button>`);
@@ -2347,7 +2417,7 @@ function playAt(e, t) {
 
 /* ---------- Novedades de la app ----------
    novedades.json lleva la versión publicada y qué cambia. Al cambiar de versión sale un aviso; al cerrarlo no vuelve a salir. */
-const VERSION = '2026-12-30c';
+const VERSION = '2026-12-31';
 let news = null;
 async function checkNews() {
   try {
@@ -2496,7 +2566,7 @@ $('#smini-play').addEventListener('click', () => { if (SPE.on) SPE.ctl?.pause();
 
 /* ---------- Copia de seguridad ----------
    Un archivo con todo lo guardado (todos los perfiles). No lleva el audio descargado ni lo que la app vuelve a bajar sola. */
-const NO_BACKUP = /^pod\.(?:p\.[^.]+\.)?(?:feed|downloads|notified)$|^pod\.g\.(?:descs|chap|lastBackup|alog|news)$/;
+const NO_BACKUP = /^pod\.(?:p\.[^.]+\.)?(?:feed|downloads|notified)$|^pod\.g\.(?:descs|chap|lastBackup|alog|news|push|pushSrv|rss)$/;
 const backupKeys = () => Object.keys(localStorage).filter(k => k.startsWith('pod.') && !NO_BACKUP.test(k));
 const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 function backupInfo(d) {
@@ -2674,19 +2744,21 @@ document.addEventListener('click', async e => {
     case 'clear-q': if (confirm('¿Vaciar la cola?')) { queue = []; saveQueue(); render(); } break;
     case 'retry': if (detailPod) { cache.delete(detailPod.id); renderDetail(); loadEpisodes(detailPod, true); } break;
     case 'notif-on': enableNotifs(); break;
+    case 'push-on': enablePush(); break;
+    case 'push-off': disablePush(); break;
     case 'fav': {
       const p = (detailOpen && cache.get(detailPod?.id)?.show?.id == podId) ? cache.get(detailPod.id).show : pod;
       if (!p) break;
       if (isFav(p.id)) { favs = favs.filter(f => f.id !== p.id); toast('Quitado de Mi lista', 'x'); }
       else { if (p.noName) { const n = prompt('¿Cómo se llama este podcast?', ''); if (n === null) break; p.title = n.trim().slice(0, 80) || p.title; delete p.noName; }
         favs.unshift({ id: p.id, title: p.title, author: p.author, art: p.art }); keepPod(p); toast('Añadido a Mi lista', 'tick'); }
-      LS.set('favs', favs); updateBadges(); render(); loadFeed(); break;
+      LS.set('favs', favs); updateBadges(); render(); loadFeed(); pushSoon(); break;
     }
     case 'bell': {
       const id = podId?.startsWith('sp:') ? podId : +podId; if (!id) break;
       if (muted.includes(id)) { muted = muted.filter(x => x !== id); toast('Avisos activados para este podcast', 'bell'); }
       else { muted.push(id); toast('Avisos silenciados para este podcast', 'bell-off'); }
-      LS.set('muted', muted); updateBadges(); render(); break;
+      LS.set('muted', muted); updateBadges(); render(); pushSoon(); break;
     }
     case 'share': {
       const p = cache.get(detailPod?.id)?.show || detailPod; if (!p) break;
@@ -2954,7 +3026,7 @@ if (location.hash === '#novedades') tab = 'new';
 setMeta();
 updateBadges();
 showTab(tab);
-prepareDownloads(); checkNews();
+prepareDownloads(); checkNews(); pushSoon();
 (() => {
   let picked = false, hello = false;
   try { picked = !!sessionStorage.getItem('pod.picked'); hello = !!sessionStorage.getItem('pod.hello'); sessionStorage.removeItem('pod.hello'); } catch {}

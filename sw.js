@@ -32,6 +32,11 @@ self.addEventListener('fetch', e => {
     })());
   }
 });
+// Aviso del servidor con la app cerrada. iOS exige enseñar siempre una notificación
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json() || {}; } catch {}
+  e.waitUntil(self.registration.showNotification(d.title || 'Podcasts', { body: d.body || 'Hay episodios nuevos', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'nuevos', data: { tab: 'new' } }));
+});
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil((async () => {

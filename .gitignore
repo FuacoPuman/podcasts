@@ -1,4 +1,7 @@
-Podcasts-web.zip
 node_modules/
 test-results/
 playwright-report/
+.wrangler/
+worker/wrangler.jsonc
+.env*
+.dev.vars*

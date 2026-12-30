@@ -1,0 +1,12 @@
+{
+  "name": "TU-SERVIDOR",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true },
+  "d1_databases": [{ "binding": "DB", "database_name": "TU-SERVIDOR", "database_id": "TU-DATABASE-ID" }],
+  // La clave privada (VAPID_JWK) es un secreto de Cloudflare: no va aquí
+  "vars": { "APP_ORIGIN": "https://TU-USUARIO.github.io", "APP_URL": "https://TU-USUARIO.github.io/podcasts/" }
+}
