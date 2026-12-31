@@ -75,7 +75,6 @@ iOS duerme las apps web poco después de una pausa. Para que respondan los AirPo
 
 - Ajustes > Copia de seguridad: «Guardar copia» crea un archivo con listas, historial, cola, progreso, favoritos de radio y TV, ajustes y perfiles. «Restaurar copia» sustituye lo que haya en el dispositivo. El audio descargado no va en la copia.
 - Capítulos: si la descripción de un episodio trae tiempos (0:00 Trailer…), salen en la ficha y en el reproductor. Con anuncios insertados pueden desviarse un poco.
-- Ajustes > «Copiar registro de audio» copia las últimas pausas, reanudaciones y órdenes de los auriculares, para buscar fallos. Se queda en el móvil.
 
 ## Podcasts que solo están en Spotify
 
@@ -138,7 +137,7 @@ Para publicar cambios basta `npx wrangler deploy`. Ni la clave, ni la dirección
 1. Cambia `v` en `novedades.json` y `VERSION` en `index.html`. Tienen que coincidir.
 2. Escribe los cambios en `items`, dentro de `novedades.json`. Son los que salen en el aviso de la app.
 3. Súbelo a `main`. GitHub Pages lo publica solo, normalmente en un minuto.
-4. Crea la versión en GitHub con la misma etiqueta, por ejemplo `2026-12-30c`.
+4. Crea la versión en GitHub con la misma etiqueta, por ejemplo `2026-12-31b`.
 
 ### Tener tu propia copia
 

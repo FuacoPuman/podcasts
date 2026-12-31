@@ -91,3 +91,10 @@ test('los podcasts de Spotify salen al buscarlos, con sus episodios', async ({ a
   await p.locator('#search-body .pc', { hasText: 'El Camino de Mario' }).click();
   await expect(p.locator('#detail-body .nep')).toHaveCount(n);
 });
+
+test('se borra el registro de audio que guardaban versiones anteriores', async ({ app }) => {
+  const p = await app({ 'pod.g.alog': [[1, 'suena']], 'pod.favs': [pod(0)] });
+  expect(await p.evaluate(() => localStorage.getItem('pod.g.alog'))).toBeNull();
+  await p.locator('#open-settings').click();
+  await expect(p.locator('#settings-sheet')).not.toContainText('registro de audio');
+});

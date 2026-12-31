@@ -742,7 +742,6 @@ body.kb .tabs,body.kb .mini,body.kb .pvbar{opacity:0;visibility:hidden;pointer-e
   </div>
   <p class="lbl" style="margin-top:20px">Reproducción</p>
   <button class="optrow" id="set-awake" role="switch" style="margin:0;width:100%;background:var(--fill)"><span>Botones con la pantalla bloqueada<small>Mantiene la app despierta 30 min tras una pausa para que respondan los AirPods. Gasta algo de batería.</small></span><span class="sw"></span></button>
-  <button class="setrow" id="copy-log" style="width:100%;text-align:left"><svg class="i"><use href="#i-info"/></svg><span class="tx"><b>Copiar registro de audio</b><small>Si los AirPods no responden, cópialo y pégalo en el chat</small></span></button>
   <p class="lbl" style="margin-top:22px">Perfiles</p>
   <button class="setrow" id="manage-profiles" style="width:100%;text-align:left"><span class="av sm" id="set-av"></span><span class="tx"><b id="set-name"></b><small>Cambiar de perfil, añadir o editar perfiles</small></span><svg class="i" style="width:20px;height:20px;color:var(--ink2);transform:rotate(180deg)"><use href="#i-left"/></svg></button>
   <p class="lbl" style="margin-top:22px">Copia de seguridad</p>
@@ -1566,20 +1565,16 @@ function resume() {
    Un audio en silencio la mantiene despierta mientras escuchas y hasta 30 min después de una pausa. Se apaga en Ajustes. */
 const AWAKE_MS = 30 * 60000;
 let awakeOn = GLS.get('awake', true), awake = null, awakeT = 0, awakeWant = false, awakeTry = 0, awakeFront = false;
-/* Registro corto de lo que pasa con el audio, para poder ver por qué no responde un botón. No sale del móvil salvo que lo copies */
-let aLog = GLS.get('alog', []);
-function note(t) { aLog.push([Date.now(), t]); if (aLog.length > 80) aLog = aLog.slice(-80); GLS.set('alog', aLog); }
-let beat = Date.now();
-setInterval(() => { const n = Date.now(); if (n - beat > 45000 && (awakeWant || sysPausedAt)) note(`dormida ${Math.round((n - beat) / 1000)} s`); beat = n; }, 10000);
+try { localStorage.removeItem('pod.g.alog'); } catch {} // registro de audio de versiones anteriores
 const mainQuiet = () => live.st ? !!live.el?.paused : audio.paused;
 /* Quitarse los AirPods pausa todos los sonidos de la página: se reactiva el silencioso enseguida, antes de que iOS duerma la app */
 function awakeAgain() {
   if (!awakeWant || !awake?.paused || awakeTry > 5) return;
   awakeTry++;
   awake.play().then(() => {
-    awakeTry = 0; awakeFront = mainQuiet(); note('silencio reactivado');
+    awakeTry = 0; awakeFront = mainQuiet();
     if (awakeFront) { clearTimeout(awakeT); awakeT = setTimeout(awakeStop, AWAKE_MS); }
-  }).catch(e => { note('silencio: ' + e.name); setTimeout(awakeAgain, 800 * awakeTry); });
+  }).catch(() => { setTimeout(awakeAgain, 800 * awakeTry); });
 }
 function awakeStart() {
   clearTimeout(awakeT); awakeTry = 0;
@@ -1590,7 +1585,7 @@ function awakeStart() {
     v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
     awake = new Audio(URL.createObjectURL(new Blob([v.buffer], { type: 'audio/wav' })));
     awake.loop = true; awake.setAttribute('x-webkit-airplay', 'deny'); awake.disableRemotePlayback = true;
-    awake.addEventListener('pause', () => { if (awakeWant) { note('silencio pausado por iOS'); setTimeout(awakeAgain, 250); } });
+    awake.addEventListener('pause', () => { if (awakeWant) setTimeout(awakeAgain, 250); });
   }
   awakeWant = true;
   if (awake.paused) awake.play().catch(() => {});
@@ -1628,9 +1623,8 @@ audio.addEventListener('loadedmetadata', () => {
   if (pendingSeek > 0) { try { audio.currentTime = pendingSeek; } catch {} pendingSeek = 0; }
   audio.playbackRate = rate; renderTime(); posState();
 });
-audio.addEventListener('play', () => { note('suena'); awakeFront = false; sysPausedAt = 0; userPaused = false; clearTimeout(awakeT); msState(); render(); posState(); });
+audio.addEventListener('play', () => { awakeFront = false; sysPausedAt = 0; userPaused = false; clearTimeout(awakeT); msState(); render(); posState(); });
 audio.addEventListener('pause', () => {
-  if (audio.src) note(userPaused ? 'pausa tuya' : 'pausa de iOS');
   if (!userPaused && !audio.ended && audio.src) { sysPausedAt = Date.now(); saveProg(); }
   userPaused = false; awakeLater(); msState(); render(); posState();
 });
@@ -1666,14 +1660,14 @@ function msHandlers() {
   const h = (a, f) => { try { MS.setActionHandler(a, f); } catch {} };
   // Con la app despierta, 'play' lo atiende la app (si no, el sistema podría reanudar el audio en silencio). Sin ello, se deja al sistema.
   if (live.st) {
-    h('play', () => { note('orden: play'); liveResume(); }); h('pause', () => { note('orden: pausa'); live.el?.paused && awakeFront ? liveResume() : livePause(); });
+    h('play', () => { liveResume(); }); h('pause', () => { live.el?.paused && awakeFront ? liveResume() : livePause(); });
     for (const a of ['seekbackward', 'seekforward', 'seekto']) h(a, null);
     try { MS.setPositionState(); } catch {}
     return;
   }
-  h('play', awakeOn ? () => { note('orden: play'); resume(); } : null);
+  h('play', awakeOn ? () => { resume(); } : null);
   // Tras reactivar el silencioso, iOS puede creer que la app suena y mandar «pausa» en vez de «play»
-  h('pause', () => { note('orden: pausa'); audio.paused && awakeFront ? resume() : pause(); });
+  h('pause', () => { audio.paused && awakeFront ? resume() : pause(); });
   h('seekbackward', () => skip(-15)); h('seekforward', () => skip(30));
   h('seekto', e => seek(e.seekTime));
 }
@@ -2242,7 +2236,7 @@ function liveResume() {
   live.el.play().catch(() => {});
 }
 for (const el of [radioEl, tvEl]) {
-  el.addEventListener('playing', () => { if (live.el !== el) return; awakeFront = false; note('suena el directo'); clearTimeout(live.wait); live.state = 'playing'; live.off = live.sys = 0; clearTimeout(awakeT); liveMeta(); paintLive(); });
+  el.addEventListener('playing', () => { if (live.el !== el) return; awakeFront = false; clearTimeout(live.wait); live.state = 'playing'; live.off = live.sys = 0; clearTimeout(awakeT); liveMeta(); paintLive(); });
   el.addEventListener('pause', () => {
     if (live.el !== el || !live.st || live.state === 'error' || !el.src) return;
     if (!live.mine) live.sys = Date.now();
@@ -2417,7 +2411,7 @@ function playAt(e, t) {
 
 /* ---------- Novedades de la app ----------
    novedades.json lleva la versión publicada y qué cambia. Al cambiar de versión sale un aviso; al cerrarlo no vuelve a salir. */
-const VERSION = '2026-12-31';
+const VERSION = '2026-12-31b';
 let news = null;
 async function checkNews() {
   try {
@@ -2628,11 +2622,6 @@ function restoreBackup() {
   location.reload();
 }
 $('#bk-save').addEventListener('click', makeBackup);
-$('#copy-log').addEventListener('click', async () => {
-  const t = 'Registro de audio\n' + aLog.map(([a, x]) => new Date(a).toLocaleTimeString('es-ES') + ' ' + x).join('\n');
-  try { await navigator.clipboard.writeText(t); toast('Registro copiado'); } catch { toast('No se pudo copiar', 'x'); }
-});
-document.addEventListener('visibilitychange', () => { if (awakeWant || sysPausedAt) note(document.hidden ? 'app oculta' : 'app abierta'); });
 $('#bk-load').addEventListener('click', () => $('#bk-file').click());
 $('#bk-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) openBackup(f); });
 $('#bk-body').addEventListener('click', e => { if (e.target.closest('#bk-go')) restoreBackup(); });
