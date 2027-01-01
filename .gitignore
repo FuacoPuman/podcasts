@@ -3,5 +3,6 @@ test-results/
 playwright-report/
 .wrangler/
 worker/wrangler.jsonc
+worker/wrangler.prueba.jsonc
 .env*
 .dev.vars*

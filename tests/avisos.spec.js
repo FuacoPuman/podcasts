@@ -103,10 +103,13 @@ test('sin servidor no se ofrece en Novedades; en Ajustes se pega la dirección y
 });
 
 test('ni el código ni la configuración publicados llevan datos del servidor', () => {
-  const files = require('child_process').execSync('git ls-files -co --exclude-standard', { encoding: 'utf8' }).trim().split('\n').filter(f => /\.(?:html|js|mjs|jsonc?|md|ya?ml|sql)$/.test(f));
+  const files = require('child_process').execSync('git ls-files -co --exclude-standard', { encoding: 'utf8' }).trim().split('\n').filter(f => /\.(?:html|js|mjs|jsonc?|md|ya?ml|sql|sh|py)$/.test(f));
   const bad = files.filter(f => /[\w-]+\.[\w-]+\.workers\.dev|"database_id": "[0-9a-f]{8}-|account_id"?\s*[:=]/.test(require('fs').readFileSync(f, 'utf8')));
   expect(bad).toEqual([]);
-  const secret = files.filter(f => /(?:^|\/)(?:\.env|\.dev\.vars|wrangler\.jsonc$)/.test(f));
+  // La dirección del entorno de prueba, si en este ordenador hay uno
+  const fs = require('fs'), host = fs.existsSync('.env.prueba') && /PRUEBA_URL="?https?:\/\/([^"\/:\s]+)/.exec(fs.readFileSync('.env.prueba', 'utf8'))?.[1];
+  if (host) expect(files.filter(f => fs.readFileSync(f, 'utf8').includes(host))).toEqual([]);
+  const secret = files.filter(f => /(?:^|\/)(?:\.env|\.dev\.vars|wrangler(?:\.prueba)?\.jsonc$)/.test(f));
   expect(secret).toEqual([]);
 });
 

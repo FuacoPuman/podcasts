@@ -85,6 +85,28 @@ iOS duerme las apps web poco después de una pausa. Para que respondan los AirPo
 
 ## Desarrollo
 
+### Entornos
+
+| Entorno | Para qué | Cómo se actualiza |
+| --- | --- | --- |
+| Desarrollo | Hacer los cambios, en una rama | Al guardar los archivos |
+| Prueba | Comprobarlos en el móvil antes de publicarlos | `npm run prueba` |
+| Producción | La app publicada: <https://fuacopuman.github.io/podcasts/> | Al subir a `main` |
+
+Cada cambio pasa por los tres, en ese orden.
+
+Dónde alojar el entorno de prueba lo decide cada uno. Solo hace falta una dirección con https a la que llegue el móvil, distinta de la de producción: así se instala como otra app, «Podcasts prueba», con sus propios datos.
+
+Pon en un archivo `.env.prueba`, que git ignora, la carpeta que sirve tu alojamiento y su dirección:
+
+```sh
+PRUEBA_DIR="/ruta/a/la/carpeta"
+PRUEBA_URL="https://tu-direccion-de-prueba"
+```
+
+- `npm run prueba` pasa todas las pruebas y, si van bien, actualiza la app de prueba.
+- `npm run prueba:avisos` publica los cambios de `worker/` en un servidor de avisos de prueba, con su propia base de datos. Se crea como se explica en «Servidor de avisos», con otro nombre, la configuración en `wrangler.prueba.jsonc` y la dirección de la app de prueba en `APP_ORIGIN`.
+
 ### Archivos
 
 | Archivo | Para qué sirve |
@@ -97,6 +119,7 @@ iOS duerme las apps web poco después de una pausa. Para que respondan los AirPo
 | `manifest.webmanifest` | Nombre y aspecto de la app instalada |
 | `icon-*.png`, `apple-touch-icon*.png` | Iconos |
 | `worker/` | Servidor de los avisos con la app cerrada (Cloudflare Workers y D1) |
+| `scripts/prueba.sh` | Actualiza la app de prueba |
 | `tests/`, `playwright.config.js`, `package.json` | Pruebas; la app no las necesita |
 
 ### Probarla en el ordenador
@@ -136,8 +159,9 @@ Para publicar cambios basta `npx wrangler deploy`. Ni la clave, ni la dirección
 
 1. Cambia `v` en `novedades.json` y `VERSION` en `index.html`. Tienen que coincidir.
 2. Escribe los cambios en `items`, dentro de `novedades.json`. Son los que salen en el aviso de la app.
-3. Súbelo a `main`. GitHub Pages lo publica solo, normalmente en un minuto.
-4. Crea la versión en GitHub con la misma etiqueta, por ejemplo `2026-12-31b`.
+3. Llévalo a la app de prueba con `npm run prueba` y compruébalo en el iPhone.
+4. Súbelo a `main`. GitHub Pages lo publica solo, normalmente en un minuto.
+5. Crea la versión en GitHub con la misma etiqueta, por ejemplo `2026-12-31b`.
 
 ### Tener tu propia copia
 
