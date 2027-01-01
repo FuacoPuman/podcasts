@@ -862,6 +862,19 @@ const jsonp = url => new Promise((res, rej) => {
   s.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb;
   document.head.appendChild(s);
 });
+/* Apple deja guardar sus respuestas un día entero: con la hora en la dirección, el navegador no repite una antigua */
+const lookupEps = async (ids, limit) => (await jsonp(`https://itunes.apple.com/lookup?id=${ids}&entity=podcastEpisode&limit=${limit}&country=ES&_=${Date.now()}`)).results || [];
+function fromApple(pod, rs) {
+  const info = rs.find(r => r.wrapperType === 'track');
+  const show = info ? { id: info.collectionId, title: info.collectionName, author: info.artistName || '', art: info.artworkUrl600 || big(info.artworkUrl100), genre: info.primaryGenreName || '', count: info.trackCount || 0 } : pod;
+  for (const x of rs) if (x.wrapperType === 'podcastEpisode') chFeed.set(String(x.trackId), { l: parseChapters(x.description || x.shortDescription, (x.trackTimeMillis || 0) / 1000), url: info?.feedUrl || x.feedUrl });
+  const eps = rs.filter(r => r.wrapperType === 'podcastEpisode' && r.episodeUrl).map(r => ({
+    id: String(r.trackId), guid: r.episodeGuid || '', title: r.trackName || 'Sin título', show: r.collectionName || show.title, showId: show.id, genre: show.genre || '',
+    url: r.episodeUrl, art: r.artworkUrl600 || show.art, date: r.releaseDate || '',
+    dur: (r.trackTimeMillis || 0) / 1000, desc: plain(r.shortDescription || r.description).slice(0, 600)
+  })).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  return { show, eps };
+}
 const API = {
   async search(term) {
     const d = await jsonp('https://itunes.apple.com/search?media=podcast&entity=podcast&country=ES&lang=es_es&limit=40&term=' + encodeURIComponent(term));
@@ -880,17 +893,12 @@ const API = {
   },
   async episodes(pod, limit = 200) {
     if (isSp(pod)) return spEpisodes(pod, limit);
-    const d = await jsonp(`https://itunes.apple.com/lookup?id=${pod.id}&entity=podcastEpisode&limit=${limit}&country=ES`);
-    const rs = d.results || [];
-    const info = rs.find(r => r.wrapperType === 'track');
-    const show = info ? { id: info.collectionId, title: info.collectionName, author: info.artistName || '', art: info.artworkUrl600 || big(info.artworkUrl100), genre: info.primaryGenreName || '', count: info.trackCount || 0 } : pod;
-    for (const x of rs) if (x.wrapperType === 'podcastEpisode') chFeed.set(String(x.trackId), { l: parseChapters(x.description || x.shortDescription, (x.trackTimeMillis || 0) / 1000), url: info?.feedUrl || x.feedUrl });
-    const eps = rs.filter(r => r.wrapperType === 'podcastEpisode' && r.episodeUrl).map(r => ({
-      id: String(r.trackId), title: r.trackName || 'Sin título', show: r.collectionName || show.title, showId: show.id, genre: show.genre || '',
-      url: r.episodeUrl, art: r.artworkUrl600 || show.art, date: r.releaseDate || '',
-      dur: (r.trackTimeMillis || 0) / 1000, desc: plain(r.shortDescription || r.description).slice(0, 600)
-    })).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    return { show, eps };
+    return fromApple(pod, await lookupEps(pod.id, limit));
+  },
+  /* Lo último de varios podcasts (hasta 25) en una sola petición */
+  async latest(pods) {
+    const rs = await lookupEps(pods.map(p => p.id).join(','), 6);
+    return pods.map(p => fromApple(p, rs.filter(r => r.collectionId === +p.id)));
   }
 };
 
@@ -970,6 +978,7 @@ function showTab(t) {
     if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   render();
+  if (t === 'new') loadFeed(60000);
   scrollTo(0, scrolls[t] || 0);
   setTop();
 }
@@ -997,17 +1006,24 @@ async function loadEpisodes(pod, force) {
 }
 
 /* ---------- Novedades y avisos ---------- */
-let feedLoading = false;
-async function loadFeed(force) {
-  if (!favs.length || feedLoading) return;
-  if (!force && feed && feed.key === favKey() && Date.now() - feed.t < 20 * 60000) return;
-  feedLoading = true;
-  const rs = await Promise.allSettled(favs.slice(0, 25).map(f => API.episodes(f, 6)));
-  const eps = rs.flatMap(r => r.status === 'fulfilled' ? r.value.eps : [])
+const FEED_AGE = 20 * 60000;
+let feedLoading = null, feedFailed = false; // feedLoading es la carga en marcha, para poder esperarla
+function loadFeed(maxAge = FEED_AGE) {
+  if (feedLoading) return feedLoading;
+  if (!favs.length || (feed && feed.key === favKey() && Date.now() - feed.t < maxAge)) return Promise.resolve();
+  return feedLoading = fetchFeed();
+}
+async function fetchFeed() {
+  const key = favKey(), apple = favs.filter(f => !isSp(f)), jobs = favs.filter(isSp).map(f => ({ pods: [f], run: API.episodes(f, 6).then(r => [r]) }));
+  for (let i = 0; i < apple.length; i += 25) { const pods = apple.slice(i, i + 25); jobs.push({ pods, run: API.latest(pods) }); }
+  const rs = await Promise.allSettled(jobs.map(j => j.run));
+  feedFailed = rs.some(r => r.status !== 'fulfilled');
+  // De lo que falle se queda lo que ya había, y se vuelve a intentar al minuto
+  const eps = rs.flatMap((r, i) => r.status === 'fulfilled' ? r.value.flatMap(x => x.eps) : (feed?.eps || []).filter(e => jobs[i].pods.some(p => p.id === e.showId)))
     .sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 60);
-  rs.forEach(r => { if (r.status === 'fulfilled') keepPod(r.value.show); });
-  feedLoading = false;
-  if (eps.length || !feed) { feed = { t: Date.now(), key: favKey(), eps }; LS.set('feed', feed); eps.forEach(keepEp); }
+  rs.forEach(r => { if (r.status === 'fulfilled') r.value.forEach(x => keepPod(x.show)); });
+  feedLoading = null;
+  if (eps.length || !feed) { feed = { t: Date.now() - (feedFailed ? FEED_AGE - 60000 : 0), key, eps }; LS.set('feed', feed); eps.forEach(keepEp); }
   updateBadges(); notifyNew();
   if (!detailOpen && (tab === 'home' || tab === 'new')) render();
 }
@@ -1028,7 +1044,7 @@ async function notifyNew() {
     if (fresh.length > 3) {
       await reg.showNotification(`${fresh.length} episodios nuevos`, { body: fresh.slice(0, 3).map(e => e.show).join(', ') + '…', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'nuevos', data: { tab: 'new' } });
     } else {
-      for (const e of fresh) await reg.showNotification(e.show, { body: e.title, icon: e.art || 'icon-192.png', badge: 'icon-192.png', tag: e.id, data: { tab: 'new' } });
+      for (const e of fresh) await reg.showNotification(e.show, { body: e.title, icon: e.art || 'icon-192.png', badge: 'icon-192.png', tag: e.id, data: { tab: 'new', id: e.id } });
     }
   } catch {}
   notified = [...notified, ...all.map(e => e.id)].slice(-400); LS.set('notified', notified);
@@ -1127,10 +1143,38 @@ function renderNotifSet() {
   }[st] || [];
   $('#notif-set').innerHTML = `<div class="setrow">${ico(st === 'granted' ? 'bell' : 'bell-off')}<span class="tx"><b>${t}</b><small>${s}</small></span>${btn}</div>`;
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadFeed(); pushSoon(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadFeed(); pushSoon(); openAviso(); } });
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
-  navigator.serviceWorker.addEventListener?.('message', e => { if (e.data?.tab) showTab(e.data.tab); });
+  navigator.serviceWorker.addEventListener?.('message', e => { if (e.data?.tab) openAviso(e.data); });
+}
+/* Al tocar un aviso, sw.js guarda aquí a qué episodio lleva: en iOS el mensaje se puede perder si la app estaba dormida o cerrada */
+let avisoAt = 0;
+async function takeAviso() {
+  try {
+    const c = await caches.open('pod-aviso'), r = await c.match('./aviso'); if (!r) return null;
+    const a = await r.json(); return await c.delete('./aviso') && Date.now() - a.at < 10 * 60000 ? a : null;
+  } catch { return null; }
+}
+const avisoShows = a => favs.filter(f => (f.title || 'Podcast').trim().slice(0, 100) === a.show).map(f => f.id);
+function avisoEp(a) {
+  if (a.id) return feedEps().find(e => e.id === a.id);
+  const ids = avisoShows(a), eps = feedEps().filter(e => ids.includes(e.showId));
+  // El título solo vale si Apple no da el identificador: hay programas que lo repiten cada día
+  return eps.find(e => a.guid && e.guid?.trim().slice(0, 150) === a.guid) || eps.find(e => !e.guid && a.title && e.title.trim().slice(0, 200) === a.title);
+}
+async function openAviso(msg) {
+  if (whoForced) return; // primero hay que elegir perfil
+  const a = await takeAviso() || msg;
+  if (!a?.tab || (a.at && a.at === avisoAt)) return;
+  const at = avisoAt = a.at || Date.now();
+  closeSheets(); closePlayer(); closeLive(); closeSp(); closeWho();
+  showTab(views[a.tab] ? a.tab : 'new');
+  let e = avisoEp(a);
+  // La segunda vez es por si la primera se unió a una carga que ya estaba a medias
+  for (let i = 0; i < 2 && !e; i++) { await loadFeed(0); e = avisoEp(a); if (!a.id && !a.guid) return; }
+  if (at !== avisoAt || tab !== 'new' || detailOpen || sheetOpen || playerOpen || liveOpen || spOpened) return;
+  if (e) openEp(e); else if (a.id || avisoShows(a).length) toast(feedFailed ? 'No se ha podido cargar el episodio. Inténtalo más tarde' : 'Apple aún no tiene este episodio. Prueba en unos minutos', feedFailed ? 'x' : 'bell');
 }
 
 /* ---------- Pintado ---------- */
@@ -1779,7 +1823,7 @@ async function prepareDownloads() {
   } catch {}
   render();
 }
-addEventListener('online', () => { render(); loadFeed(); });
+addEventListener('online', () => { render(); loadFeed(60000); });
 addEventListener('offline', () => render());
 
 /* ---------- Vista previa de 30 s ---------- */
@@ -2411,7 +2455,7 @@ function playAt(e, t) {
 
 /* ---------- Novedades de la app ----------
    novedades.json lleva la versión publicada y qué cambia. Al cambiar de versión sale un aviso; al cerrarlo no vuelve a salir. */
-const VERSION = '2026-12-31b';
+const VERSION = '2027-01-01';
 let news = null;
 async function checkNews() {
   try {
@@ -2955,7 +2999,7 @@ async function deleteProfile(id) {
   renderWho();
 }
 function switchProfile(id) {
-  if (id === activeProfile) { whoForced = false; closeWho(); try { sessionStorage.setItem('pod.picked', '1'); } catch {} return; }
+  if (id === activeProfile) { whoForced = false; closeWho(); try { sessionStorage.setItem('pod.picked', '1'); } catch {} openAviso(); return; }
   saveProg(); GLS.set('active', id);
   try { sessionStorage.setItem('pod.picked', '1'); sessionStorage.setItem('pod.hello', '1'); } catch {}
   location.reload();
@@ -3021,6 +3065,7 @@ prepareDownloads(); checkNews(); pushSoon();
   try { picked = !!sessionStorage.getItem('pod.picked'); hello = !!sessionStorage.getItem('pod.hello'); sessionStorage.removeItem('pod.hello'); } catch {}
   if (profiles.length > 1 && !picked) openWho(true, false);
   else if (hello) toast(`Hola, ${me().name}`, 'tick');
+  openAviso();
 })();
 }
 </script>

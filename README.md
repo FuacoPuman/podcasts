@@ -28,7 +28,7 @@ Para actualizarla, ciérrala del todo y vuelve a abrirla con conexión.
 
 ## Avisos
 
-En iPhone, los avisos solo funcionan si abres la app desde el icono de la pantalla de inicio. Actívalos en Novedades o en Ajustes. La app busca episodios nuevos al abrirla y cada vez que vuelves a ella.
+En iPhone, los avisos solo funcionan si abres la app desde el icono de la pantalla de inicio. Actívalos en Novedades o en Ajustes. La app busca episodios nuevos al abrirla y cada vez que vuelves a ella. Al tocar un aviso se abre la ficha del episodio en Novedades.
 
 También pueden llegar con la app cerrada, normalmente en una media hora. Hace falta un pequeño servidor (carpeta `worker/`), cuya dirección se pega una vez en Ajustes > Avisos de nuevos episodios. El servidor mira el RSS de tus podcasts y avisa al móvil. Solo recibe el nombre y el RSS de los podcasts sin silenciar del perfil activo, y la dirección a la que enviar los avisos: ni historial ni perfiles. Al desactivarlos en Ajustes, se borra todo. Los podcasts de Spotify solo avisan al abrir la app.
 

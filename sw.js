@@ -35,15 +35,20 @@ self.addEventListener('fetch', e => {
 // Aviso del servidor con la app cerrada. iOS exige enseñar siempre una notificación
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data.json() || {}; } catch {}
-  e.waitUntil(self.registration.showNotification(d.title || 'Podcasts', { body: d.body || 'Hay episodios nuevos', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'nuevos', data: { tab: 'new' } }));
+  // De qué episodio es, para abrirlo al tocar. Los avisos de varios a la vez solo llevan a Novedades
+  const data = { tab: 'new', ...(d.tag && d.tag !== 'nuevos' ? { show: d.title, title: d.body, guid: d.tag } : {}) };
+  e.waitUntil(self.registration.showNotification(d.title || 'Podcasts', { body: d.body || 'Hay episodios nuevos', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'nuevos', data }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil((async () => {
+    const to = { tab: 'new', ...e.notification.data, at: Date.now() };
+    // Se guarda además de mandarlo: en iOS el mensaje se puede perder si la app estaba dormida
+    try { await (await caches.open('pod-aviso')).put('./aviso', new Response(JSON.stringify(to))); } catch {}
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     if (all.length) {
       const c = all[0];
-      c.postMessage({ tab: (e.notification.data && e.notification.data.tab) || 'new' });
+      c.postMessage(to);
       return c.focus();
     }
     return self.clients.openWindow('./#novedades');
