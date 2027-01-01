@@ -59,9 +59,6 @@ html,body{overflow-x:hidden;overflow-x:clip}
 .ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink);flex:none}
 .ib.dim{color:var(--ink2)}
 .ib:active{background:var(--fill)}
-.sptag{display:flex!important;align-items:center;gap:6px;width:max-content;margin-top:7px;font-size:12.5px!important;line-height:21px;font-weight:650!important;color:var(--ink)!important}
-.sptag img{width:21px;height:21px;flex:none;border-radius:50%}
-.sptag.onart{color:#fff!important}.dmeta .sptag,.tags .sptag{margin-top:0}.tags .sptag{margin:8px auto 0;color:#fff!important}
 .badge-new{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:3px;background:var(--acc);color:#fff;font-size:11px;font-weight:800}
 .empty{text-align:center;padding:60px 28px 20px;color:var(--ink2)}
 .empty .i{width:54px;height:54px;margin:0 auto 16px;color:var(--ink3)}
@@ -205,9 +202,6 @@ html,body{overflow-x:hidden;overflow-x:clip}
 .news b{display:block;font-size:16px}.news ul{margin:6px 0 0;padding:0;list-style:none}.news li{position:relative;padding:3px 0 3px 14px;font-size:14px;line-height:1.4;color:var(--ink2)}
 .news li::before{content:"";position:absolute;left:0;top:11px;width:5px;height:5px;border-radius:50%;background:var(--acc)}
 .news .ib{position:absolute;top:2px;right:2px}.news .pbtn{margin-top:10px;min-height:38px;padding:0 16px;font-size:14px}
-.spfind{margin:26px 16px 0;padding:16px;border-radius:8px;background:var(--bg2)}
-.spfind b{display:block;font-size:16px}.spfind p{margin:4px 0 12px;font-size:14px;line-height:1.4;color:var(--ink2)}
-.spfind div{display:flex;flex-wrap:wrap;gap:8px}.spfind .pill{flex:1 1 40%;color:inherit;text-decoration:none}
 .notif{display:flex;gap:12px;align-items:center;margin:4px 16px 18px;padding:14px;border-radius:8px;background:var(--bg2)}
 .notif .i{width:28px;height:28px;color:var(--acc)}
 .notif b{display:block;font-size:15px}
@@ -533,11 +527,6 @@ body.kb .tabs,body.kb .mini,body.kb .pvbar{opacity:0;visibility:hidden;pointer-e
   <button class="ib sm" id="mini-fwd" aria-label="Adelantar 30 segundos"><svg class="i"><use href="#i-fwd"/></svg></button>
   <span class="line"><i id="mini-bar"></i></span>
 </div>
-<div class="mini hidden" id="smini">
-  <button class="open" id="smini-open" aria-label="Abrir el reproductor de Spotify"><img class="art" id="smini-art" alt=""><span class="tx"><b class="clamp1" id="smini-title"></b><small id="smini-sub"></small></span></button>
-  <button class="ib" id="smini-play" aria-label="Pausa"><svg class="i"><use href="#i-play"/></svg></button>
-  <button class="ib sm" id="smini-x" aria-label="Cerrar Spotify"><svg class="i"><use href="#i-x"/></svg></button>
-</div>
 <div class="mini hidden" id="lmini">
   <button class="open" id="lmini-open" aria-label="Abrir el directo"><span id="lmini-art"></span><span class="tx"><b class="clamp1" id="lmini-title"></b><small id="lmini-sub"></small></span></button>
   <button class="ib" id="lmini-play" aria-label="Reproducir"><svg class="i"><use href="#i-play"/></svg></button>
@@ -600,22 +589,6 @@ body.kb .tabs,body.kb .mini,body.kb .pvbar{opacity:0;visibility:hidden;pointer-e
     <button id="lv-play" aria-label="Reproducir"></button>
   </div>
   <div class="lvb"><button class="pill" id="lv-full"><svg class="i"><use href="#i-full"/></svg>Pantalla completa</button><button class="pill" id="lv-sleep"><svg class="i"><use href="#i-moon"/></svg><span id="lv-sleep-t">Temporizador</span></button><button class="pill" id="lv-next">Probar otra señal</button><a class="pill" id="lv-web" target="_blank" rel="noopener"><svg class="i"><use href="#i-out"/></svg>Web oficial</a></div>
-</div>
-<style>
-#sp-wrap{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -26px;padding:6px 16px 20px}
-#sp-frame{min-height:352px;border-radius:12px;background:var(--fill)}
-#sp-frame iframe{display:block;width:100%;height:352px;border:0;border-radius:12px;color-scheme:normal}
-#sp-wrap .ttl2{padding:20px 2px 4px}#sp-wrap .qi{margin:0 -16px;padding:0 4px 0 16px}
-#sp-tip{margin:12px 2px 0;font-size:15px;font-weight:650;text-align:center}
-.spt{margin:18px 2px 0}.spt b{display:block;font-size:19px;line-height:1.25}.spt span{display:block;margin-top:4px;color:var(--ink2)}
-.spb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.spb .pill{flex:1 1 40%;color:inherit;text-decoration:none}
-</style>
-<div class="player" id="spot" role="dialog" aria-modal="true" aria-label="Reproductor de Spotify" aria-hidden="true">
-  <div class="topb"><button class="ib" id="sp-close" aria-label="Minimizar"><svg class="i"><use href="#i-down"/></svg></button><small>Reproductor de Spotify</small><button class="ib" id="sp-stop" aria-label="Cerrar Spotify"><svg class="i"><use href="#i-x"/></svg></button></div>
-  <div id="sp-wrap"><div id="sp-frame"></div><p id="sp-tip" role="status"></p>
-    <div class="spt"><b id="sp-title"></b><span id="sp-show"></span></div>
-    <div class="spb"><button class="pill" data-act="sleep"><svg class="i"><use href="#i-moon"/></svg><span id="sp-sleep">Temporizador</span></button><a class="pill" id="sp-ext" target="_blank" rel="noopener"><svg class="i"><use href="#i-out"/></svg>Abrir en Spotify</a></div>
-    <div id="sp-queue"></div><div id="sp-chaps"></div></div>
 </div>
 <div class="player" id="player" role="dialog" aria-modal="true" aria-label="Reproductor" aria-hidden="true">
   <div class="bgimg" id="p-bg"></div>
@@ -750,7 +723,7 @@ body.kb .tabs,body.kb .mini,body.kb .pvbar{opacity:0;visibility:hidden;pointer-e
   <input type="file" id="bk-file" accept=".json,application/json" hidden>
   <p class="lbl" style="margin-top:22px">Avisos de nuevos episodios</p>
   <div id="notif-set"></div>
-  <p class="hint">La app busca episodios nuevos al abrirla. Con un servidor de avisos llegan también con la app cerrada, en una media hora; para eso se le envían los nombres de los podcasts del perfil activo. Los de Spotify solo avisan al abrir la app. Puedes silenciar un podcast con la campana de su ficha.</p>
+  <p class="hint">La app busca episodios nuevos al abrirla. Con un servidor de avisos llegan también con la app cerrada, en una media hora; para eso se le envían los nombres de los podcasts del perfil activo. Puedes silenciar un podcast con la campana de su ficha.</p>
 </div>
 <div class="who hidden" id="who" role="dialog" aria-modal="true" aria-label="¿Quién escucha?">
   <div class="whotop"><span class="brand"><img src="icon-192.png" alt="" width="28" height="28"><span>Podcasts de Tito</span></span><span class="sp"></span><button class="tbtn" id="who-edit">Editar</button><button class="ib hidden" id="who-close" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button></div>
@@ -821,6 +794,21 @@ let activeProfile = GLS.get('active', 'main');
 if (!profiles.some(p => p.id === activeProfile)) activeProfile = 'main';
 const me = () => profiles.find(p => p.id === activeProfile) || profiles[0];
 const LS = store(activeProfile === 'main' ? 'pod.' : `pod.p.${activeProfile}.`);
+/* Hubo podcasts de Spotify (ids «sp:…») y ya no se pueden abrir: se quita lo que quede guardado, en todos los perfiles o al restaurar una copia antigua */
+for (const k of Object.keys(localStorage)) {
+  const name = /^pod\.(?:p\.[^.]+\.)?(favs|queue|recent|history|muted|notified|feed|prog|current)$|^pod\.g\.(?:chap|descs)$/.exec(k), raw = name && localStorage.getItem(k);
+  if (!raw?.includes('"sp:')) continue;
+  try {
+    const sp = x => { const e = x?.ep || x; return [e, e?.id, e?.showId].some(i => typeof i === 'string' && i.startsWith('sp:')); };
+    let v = JSON.parse(raw);
+    if (Array.isArray(v)) v = v.filter(x => !sp(x));
+    else if (name[1] === 'current') v = sp(v) ? null : v;
+    else if (name[1] === 'feed') v.eps = v.eps.filter(x => !sp(x));
+    else for (const id of Object.keys(v)) if (sp(id)) delete v[id];
+    localStorage.setItem(k, JSON.stringify(v));
+  } catch {}
+}
+if ('caches' in window) caches.open('pod-shell-v2').then(c => c.delete('spotify.json')).catch(() => {});
 const clock = t => {
   if (!isFinite(t) || t < 0) t = 0;
   t = Math.floor(t);
@@ -892,7 +880,6 @@ const API = {
     })).filter(p => p.id);
   },
   async episodes(pod, limit = 200) {
-    if (isSp(pod)) return spEpisodes(pod, limit);
     return fromApple(pod, await lookupEps(pod.id, limit));
   },
   /* Lo último de varios podcasts (hasta 25) en una sola petición */
@@ -983,7 +970,7 @@ function showTab(t) {
   setTop();
 }
 function openPodcast(pod) {
-  closeSheets(); closePlayer(); closeLive(); closeSp();
+  closeSheets(); closePlayer(); closeLive();
   scrolls[detailOpen ? 'detail' : tab] = scrollY;
   detailOpen = true; detailPod = keepPod(pod);
   for (const k in views) $(views[k]).classList.add('hidden');
@@ -1014,8 +1001,8 @@ function loadFeed(maxAge = FEED_AGE) {
   return feedLoading = fetchFeed();
 }
 async function fetchFeed() {
-  const key = favKey(), apple = favs.filter(f => !isSp(f)), jobs = favs.filter(isSp).map(f => ({ pods: [f], run: API.episodes(f, 6).then(r => [r]) }));
-  for (let i = 0; i < apple.length; i += 25) { const pods = apple.slice(i, i + 25); jobs.push({ pods, run: API.latest(pods) }); }
+  const key = favKey(), jobs = [];
+  for (let i = 0; i < favs.length; i += 25) { const pods = favs.slice(i, i + 25); jobs.push({ pods, run: API.latest(pods) }); }
   const rs = await Promise.allSettled(jobs.map(j => j.run));
   feedFailed = rs.some(r => r.status !== 'fulfilled');
   // De lo que falle se queda lo que ya había, y se vuelve a intentar al minuto
@@ -1089,7 +1076,7 @@ async function syncPush(force) {
   if (pushBusy) { pushAgain = true; return false; }
   pushBusy = true;
   try {
-    const list = favs.filter(f => !isSp(f) && !muted.includes(f.id)).slice(0, 100), sub = (await pushSub()).toJSON(), rss = await rssOf(list);
+    const list = favs.filter(f => !muted.includes(f.id)).slice(0, 100), sub = (await pushSub()).toJSON(), rss = await rssOf(list);
     const ok = list.filter(f => rss[f.id]?.u), feeds = ok.map(f => ({ url: rss[f.id].u, name: f.title || 'Podcast' }));
     const sig = JSON.stringify([sub.endpoint, feeds]);
     if (force || !push.ok || push.sig !== sig || Date.now() - push.at > 864e5) {
@@ -1168,12 +1155,12 @@ async function openAviso(msg) {
   const a = await takeAviso() || msg;
   if (!a?.tab || (a.at && a.at === avisoAt)) return;
   const at = avisoAt = a.at || Date.now();
-  closeSheets(); closePlayer(); closeLive(); closeSp(); closeWho();
+  closeSheets(); closePlayer(); closeLive(); closeWho();
   showTab(views[a.tab] ? a.tab : 'new');
   let e = avisoEp(a);
   // La segunda vez es por si la primera se unió a una carga que ya estaba a medias
   for (let i = 0; i < 2 && !e; i++) { await loadFeed(0); e = avisoEp(a); if (!a.id && !a.guid) return; }
-  if (at !== avisoAt || tab !== 'new' || detailOpen || sheetOpen || playerOpen || liveOpen || spOpened) return;
+  if (at !== avisoAt || tab !== 'new' || detailOpen || sheetOpen || playerOpen || liveOpen) return;
   if (e) openEp(e); else if (a.id || avisoShows(a).length) toast(feedFailed ? 'No se ha podido cargar el episodio. Inténtalo más tarde' : 'Apple aún no tiene este episodio. Prueba en unos minutos', feedFailed ? 'x' : 'bell');
 }
 
@@ -1182,11 +1169,9 @@ const skRail = n => `<div class="rail">${Array.from({ length: n }, () => `<div c
 const skEps = n => Array.from({ length: n }, () => `<div class="sk-ep"><div class="a sk"></div><div style="flex:1"><div class="l sk" style="width:80%;height:15px"></div><div class="l sk" style="width:40%"></div><div class="l sk" style="width:90%"></div></div></div>`).join('');
 const emptyBox = (icon, title, text, cta = '') => `<div class="empty">${ico(icon)}<h3>${title}</h3><p>${text}</p>${cta}</div>`;
 const newBadge = e => isNewSince(e, shownSince) && !muted.includes(e.showId) ? '<span class="badge-new nb">NUEVO</span>' : '';
-// Icono oficial, servido por Spotify; si no carga queda solo el nombre. Va siempre fuera de la carátula
-const spTag = x => isSp(x) ? '<span class="sptag"><img src="https://open.spotify.com/favicon.ico" alt="" width="21" height="21" onerror="this.remove()">Spotify</span>' : '';
-const posterBtn = (p, extra = '') => (keepPod(p), `<button class="pc" data-pod="${esc(p.id)}" data-act="open" aria-label="${esc(p.title)}">${img(p.art)}${extra}${spTag(p)}</button>`);
+const posterBtn = (p, extra = '') => (keepPod(p), `<button class="pc" data-pod="${esc(p.id)}" data-act="open" aria-label="${esc(p.title)}">${img(p.art)}${extra}</button>`);
 const wideCard = e => `<button class="wc" data-id="${esc(e.id)}" data-act="info"><span class="ban"><span class="bg" ${bgStyle(e.art)}></span>${img(e.art)}${newBadge(e)}<span class="po" data-act="play">${ico(current?.id === e.id && playing() ? 'pause' : 'play')}</span></span>
-  <span class="show clamp1">${esc(e.show)} · ${esc(fdate(e.date))}</span><b class="clamp2">${esc(e.title)}</b>${spTag(e)}</button>`;
+  <span class="show clamp1">${esc(e.show)} · ${esc(fdate(e.date))}</span><b class="clamp2">${esc(e.title)}</b></button>`;
 
 function heroItem() {
   const ne = newEps()[0] || feedEps().find(e => !prog[e.id]?.f);
@@ -1211,9 +1196,9 @@ function renderHome() {
       <div class="poster"><button style="display:block;width:100%" data-act="info" aria-label="Información">${img(e.art)}</button><div class="shade"></div>
       <div class="htext"><span class="kick">${hi.kick === 'Nuevo episodio' ? '<span class="badge-new">NUEVO</span>' : ''}${esc(hi.kick === 'Nuevo episodio' ? e.show : hi.kick)}</span>
         <h2 class="clamp3">${esc(e.title)}</h2>
-        <p class="tags"><b>${esc(e.show)}</b>${e.genre ? ' • ' + esc(e.genre) : ''}${e.dur ? ' • ' + esc(started ? 'Quedan ' + human((e.dur || p.d) - p.p) : human(e.dur)) : ''}${spTag(e)}</p>
+        <p class="tags"><b>${esc(e.show)}</b>${e.genre ? ' • ' + esc(e.genre) : ''}${e.dur ? ' • ' + esc(started ? 'Quedan ' + human((e.dur || p.d) - p.p) : human(e.dur)) : ''}</p>
         <div class="hbtns"><button class="pbtn" data-act="play">${ico(isCur ? 'pause' : 'play')}${isCur ? 'Pausar' : started ? 'Reanudar' : 'Reproducir'}</button>
-        ${isSp(e) ? '' : `<button class="gbtn" data-act="pv">${ico(pv ? 'stop' : 'sound')}${pv ? 'Parar' : 'Vista previa'}</button>`}</div></div></div></section>`;
+        <button class="gbtn" data-act="pv">${ico(pv ? 'stop' : 'sound')}${pv ? 'Parar' : 'Vista previa'}</button></div></div></div></section>`;
   } else if (hi?.pod) {
     const p = keepPod(hi.pod), on = isFav(p.id);
     h += `<section class="hero" data-pod="${esc(p.id)}"><div class="amb" ${bgStyle(p.art)}></div>
@@ -1261,10 +1246,10 @@ function renderNew() {
     return `<article class="nov" data-id="${esc(e.id)}">
       <div class="when">${d ? `<span class="mo">${esc(d.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '').toUpperCase())}</span><span class="dd">${d.getDate()}</span>` : ''}</div>
       <div><button class="ban" data-act="info" aria-label="Información"><span class="bg" ${bgStyle(e.art)}></span>${img(e.art)}${newBadge(e)}<span class="po" data-act="play">${ico(isCur ? 'pause' : 'play')}</span></button>
-        <div class="meta">${img(e.art)}<span class="clamp1">${esc(e.show)} · ${esc(fdate(e.date))}${e.dur ? ' · ' + esc(human(e.dur)) : ''}${spTag(e)}</span>
+        <div class="meta">${img(e.art)}<span class="clamp1">${esc(e.show)} · ${esc(fdate(e.date))}${e.dur ? ' · ' + esc(human(e.dur)) : ''}</span>
           <button class="ib ${on ? 'on' : ''}" data-act="bell" data-pod="${esc(e.showId)}" aria-label="${on ? 'Silenciar avisos de este podcast' : 'Activar avisos de este podcast'}">${ico(on ? 'bell' : 'bell-off')}</button></div>
         <h3 class="clamp3">${esc(e.title)}</h3>${e.desc ? `<p class="clamp3">${esc(e.desc)}</p>` : ''}
-        <div class="nbtns"><button class="pbtn" data-act="play">${ico(isCur ? 'pause' : 'play')}${isCur ? 'Pausar' : 'Reproducir'}</button>${isSp(e) ? '' : `<button class="gbtn" data-act="pv">${ico(pv ? 'stop' : 'sound')}${pv ? 'Parar' : 'Vista previa'}</button>`}</div>
+        <div class="nbtns"><button class="pbtn" data-act="play">${ico(isCur ? 'pause' : 'play')}${isCur ? 'Pausar' : 'Reproducir'}</button><button class="gbtn" data-act="pv">${ico(pv ? 'stop' : 'sound')}${pv ? 'Parar' : 'Vista previa'}</button></div>
       </div></article>`;
   }).join('');
   $('#new-body').innerHTML = h;
@@ -1277,14 +1262,11 @@ function renderSearch() {
   if (q) {
     if (searching && !results) h = `<p class="stitle">Buscando…</p><div class="sgrid">${Array.from({ length: 9 }, () => '<div class="sk" style="aspect-ratio:1"></div>').join('')}</div>`;
     else if (searchErr) h = emptyBox('search', 'No se pudo buscar', 'Comprueba la conexión e inténtalo de nuevo.');
-    else if (results && !results.length) h = emptyBox('search', 'Sin resultados', /spotify\.(?:com|link)\//i.test(q) ? 'Pega el enlace del programa, no el de un episodio: empieza por open.spotify.com/show/' : `No hay podcasts para «${esc(q)}». Prueba con otras palabras.`);
+    else if (results && !results.length) h = emptyBox('search', 'Sin resultados', `No hay podcasts para «${esc(q)}». Prueba con otras palabras.`);
     else if (results) h = `<p class="stitle">Podcasts</p><div class="sgrid">${results.map(p => posterBtn(p, `<span class="cap clamp1">${esc(p.title)}</span>`)).join('')}</div>`;
   } else if (topList?.length) {
     h = `<p class="stitle">Más escuchados en España</p><ul class="tops">${topList.slice(0, 25).map(p => (keepPod(p), `<li data-pod="${esc(p.id)}"><button class="open" data-act="open"><span class="ban"><span class="bg" ${bgStyle(p.art)}></span>${img(p.art)}</span><span><b class="clamp2">${esc(p.title)}</b><small class="clamp1">${esc(p.author)}</small></span></button><button class="pc-ic" data-act="open" aria-label="Abrir">${ico('play')}</button></li>`)).join('')}</ul>`;
   } else if (!topList && !topErr) h = `<p class="stitle">Más escuchados en España</p>` + Array.from({ length: 6 }, () => `<div class="sk-row"><div class="a sk"></div><div style="flex:1"><div class="l sk" style="width:70%"></div><div class="l sk" style="width:40%"></div></div></div>`).join('');
-  const lk = /spotify\.(?:com|link)\//i.test(q);
-  if (!searching && navigator.onLine !== false && !(lk && results?.length)) h += `<div class="spfind"><b>¿No está aquí? Búscalo en Spotify</b><p>En el podcast, toca Compartir y Copiar enlace. Vuelve aquí y pégalo.</p>
-    <div><a class="pill" target="_blank" rel="noopener" href="https://open.spotify.com/search/${q && !lk ? encodeURIComponent(q) + '/podcasts' : ''}">${ico('out')}Buscar en Spotify</a><button class="pill" data-act="sp-paste">${ico('plus')}Pegar enlace</button></div></div>`;
   $('#search-body').innerHTML = h;
 }
 function histWhen(t) {
@@ -1316,7 +1298,7 @@ function histRow(x, withDelete) {
   return `<li class="hi${cur ? ' cur' : ''}" data-id="${esc(e.id)}">
     <button class="play" data-act="play" aria-label="${pl ? 'Pausar' : done ? 'Volver a escuchar' : 'Reproducir'}">
       <span class="th">${img(e.art)}<span class="po">${ico(pl ? 'pause' : 'play')}</span>${started && total ? `<span class="pb"><i style="width:${clamp(p.p / total * 100, 2, 100).toFixed(1)}%"></i></span>` : ''}</span>
-      <span class="tx"><b class="clamp2">${esc(e.title)}</b><small class="clamp1">${esc(e.show)} · ${esc(histWhen(x.at))}</small><small>${status}</small>${spTag(e)}</span>
+      <span class="tx"><b class="clamp2">${esc(e.title)}</b><small class="clamp1">${esc(e.show)} · ${esc(histWhen(x.at))}</small><small>${status}</small></span>
     </button>
     ${withDelete ? `<button class="ib" data-act="hdel" aria-label="Quitar del historial">${ico('x')}</button>` : `<button class="ib" data-act="info" aria-label="Más opciones">${ico('more')}</button>`}
   </li>`;
@@ -1361,12 +1343,7 @@ function renderList() {
     if (list.length) h += `${active.length ? '<p class="hday">Descargados</p>' : ''}<ul>${list.map(d => dlRow(keepEp(d.ep), d)).join('')}</ul>`;
     if (!list.length && !active.length) h += emptyBox('dl', 'Nada descargado', `Toca ${ico('dl').replace('class="i ', 'style="display:inline;width:16px;height:16px;vertical-align:-3px" class="i ')} en cualquier episodio para escucharlo sin conexión. Algunos podcasts no permiten descargas desde la web.`);
   } else {
-    if (SPE.ep) {
-      const e = SPE.ep;
-      h += `<div class="nowc"><div class="ban"><span class="bg" ${bgStyle(e.art)}></span>${img(e.art)}
-        <span class="tx"><b class="clamp2">${esc(e.title)}</b><span class="clamp1">${esc(e.show)}</span>${spTag(e).replace('sptag','sptag onart')}</span>
-        <button class="play" data-act="sp-open" aria-label="Abrir el reproductor de Spotify">${ico('up')}</button></div></div>`;
-    } else if (current) {
+    if (current) {
       const pl = playing(), d = dur(), p = pos();
       h += `<div class="nowc"><div class="ban"><span class="bg" ${bgStyle(current.art)}></span>${img(current.art)}
         <span class="tx"><small>${pl ? 'Sonando ahora' : 'En pausa'}</small><b class="clamp2">${esc(current.title)}</b><span class="clamp1">${esc(current.show)}</span></span>
@@ -1383,18 +1360,18 @@ function renderList() {
 }
 const gripBtn = t => `<button class="grip" aria-label="Mover ${esc(t)}. Arrastra o usa las flechas arriba y abajo">${ico('grip')}</button>`;
 const queueList = () => `<ul class="qlist">` + queue.map(e => `<li class="qi" data-id="${esc(e.id)}">
-  <button class="play" data-act="play">${img(e.art)}<span class="tx"><b class="clamp2">${esc(e.title)}</b><small class="clamp1">${esc(e.show)}${e.dur ? ' · ' + esc(human(e.dur)) : ''}${downloads[e.id] ? ' · Descargado' : ''}</small>${spTag(e)}</span></button>
+  <button class="play" data-act="play">${img(e.art)}<span class="tx"><b class="clamp2">${esc(e.title)}</b><small class="clamp1">${esc(e.show)}${e.dur ? ' · ' + esc(human(e.dur)) : ''}${downloads[e.id] ? ' · Descargado' : ''}</small></span></button>
   <button class="ib" data-act="dq" aria-label="Quitar de la cola">${ico('x')}</button>${queue.length > 1 ? gripBtn(e.title) : ''}</li>`).join('') + '</ul>';
 function favRow(f) {
   keepPod(f);
   const g = libSort === 'manual' && favs.length > 1;
-  return `<li class="fl${g ? ' grips' : ''}" data-pod="${esc(f.id)}"><button class="open" data-act="open"><span class="tx"><b class="clamp2">${esc(f.title)}</b><small class="clamp3">${esc(descOf(f))}</small>${spTag(f)}</span>${img(f.art)}</button>${g ? gripBtn(f.title) : ''}</li>`;
+  return `<li class="fl${g ? ' grips' : ''}" data-pod="${esc(f.id)}"><button class="open" data-act="open"><span class="tx"><b class="clamp2">${esc(f.title)}</b><small class="clamp3">${esc(descOf(f))}</small></span>${img(f.art)}</button>${g ? gripBtn(f.title) : ''}</li>`;
 }
 
 /* Descripción de cada podcast: Apple no la da en su buscador, así que se lee del RSS del propio podcast (solo la cabecera).
    Si su servidor no lo permite desde la web, se enseña el último episodio. Se guarda un mes. */
 let descs = GLS.get('descs', {}), descBusy = false;
-const descOf = f => isSp(f) ? (lastEp(f.id) ? 'Último: ' + lastEp(f.id).title   : '') : descs[f.id]?.d || (lastEp(f.id) ? 'Último: ' + lastEp(f.id).title : f.author || '');
+const descOf = f => descs[f.id]?.d || (lastEp(f.id) ? 'Último: ' + lastEp(f.id).title : f.author || '');
 const unesc = t => new DOMParser().parseFromString(t, 'text/html').documentElement.textContent;
 function feedDesc(xml) {
   const head = xml.split(/<item[\s>]/i)[0].replace(/<image>[\s\S]*?<\/image>/gi, '');
@@ -1425,7 +1402,7 @@ async function readFeedHead(url) {
 async function loadDescs() {
   if (descBusy || navigator.onLine === false) return;
   const old = f => { const c = descs[f.id]; return !c || Date.now() - c.at > (c.d ? 30 : 3) * 864e5; };
-  const todo = favs.filter(f => !isSp(f) && old(f)); if (!todo.length) return;
+  const todo = favs.filter(old); if (!todo.length) return;
   descBusy = true;
   try {
     const urls = {};
@@ -1475,7 +1452,7 @@ function dragEnd() {
 document.addEventListener('pointerdown', e => {
   const g = e.target.closest?.('.grip'); if (!g || sortDrag || e.button > 0) return;
   const li = g.closest('li');
-  sortDrag = { li, ul: li.parentElement, y: e.clientY, off: e.clientY - li.getBoundingClientRect().top, id: e.pointerId, scroller: g.closest('.sheet,#sp-wrap'), raf: 0 };
+  sortDrag = { li, ul: li.parentElement, y: e.clientY, off: e.clientY - li.getBoundingClientRect().top, id: e.pointerId, scroller: g.closest('.sheet'), raf: 0 };
   try { g.setPointerCapture(e.pointerId); } catch {}
   li.classList.add('drag'); document.body.classList.add('sorting');
   sortDrag.raf = requestAnimationFrame(dragStep);
@@ -1486,7 +1463,7 @@ document.addEventListener('pointercancel', e => { if (sortDrag?.id === e.pointer
 document.addEventListener('keydown', e => {
   const g = e.target.closest?.('.grip'); if (!g || !['ArrowUp', 'ArrowDown'].includes(e.key)) return;
   e.preventDefault();
-  const li = g.closest('li'), ul = li.parentElement, inSheet = !!g.closest('.sheet,#sp-wrap'), id = li.dataset.id || li.dataset.pod;
+  const li = g.closest('li'), ul = li.parentElement, inSheet = !!g.closest('.sheet'), id = li.dataset.id || li.dataset.pod;
   const o = e.key === 'ArrowUp' ? li.previousElementSibling : li.nextElementSibling; if (!o) return;
   ul.insertBefore(li, e.key === 'ArrowUp' ? o : o.nextElementSibling);
   applyOrder(ul); render();
@@ -1511,14 +1488,13 @@ function renderDetail() {
   const latest = c?.eps?.[0], lp = latest && prog[latest.id], started = lp && !lp.f && lp.p > 30;
   const isCur = latest && current?.id === latest.id && playing(), pv = latest && pvEp?.id === latest.id;
   const hasNew = c?.eps?.some(e => isNewSince(e, Date.now() - 7 * 864e5));
-  const count = latest?.id.startsWith?.('sp:show:') ? 0 : show.count || c?.eps?.length;
+  const count = show.count || c?.eps?.length;
   $('#detail-head').innerHTML = `<div class="dhero"><div class="bg" ${bgStyle(show.art)}></div><img class="art" src="${esc(show.art)}" alt=""></div>
     <div class="dbody"><h1 class="dtitle">${esc(show.title)}</h1>
-    <p class="dmeta">${hasNew ? '<span class="badge-new">NUEVO</span>' : ''}<span class="by">${esc(show.author)}</span>${show.genre ? `<span>${esc(show.genre)}</span>` : ''}${count ? `<span>${count} episodios</span>` : ''}${spTag(show)}</p>
+    <p class="dmeta">${hasNew ? '<span class="badge-new">NUEVO</span>' : ''}<span class="by">${esc(show.author)}</span>${show.genre ? `<span>${esc(show.genre)}</span>` : ''}${count ? `<span>${count} episodios</span>` : ''}</p>
     ${latest ? `<div class="dbtns" data-id="${esc(latest.id)}"><button class="pbtn wide" data-act="play">${ico(isCur ? 'pause' : 'play')}${isCur ? 'Pausar' : started ? 'Reanudar' : 'Reproducir'}</button>
-      ${isSp(show) ? (latest.id.startsWith('sp:show:') ? '' : `<button class="gbtn wide" data-act="sp-last">${ico('spark')}Lo último en Spotify</button>`) : `<button class="gbtn wide" data-act="pv">${ico(pv ? 'stop' : 'sound')}${pv ? 'Parar vista previa' : 'Vista previa'}</button>`}</div>
+      <button class="gbtn wide" data-act="pv">${ico(pv ? 'stop' : 'sound')}${pv ? 'Parar vista previa' : 'Vista previa'}</button></div>
       <p class="dlatest clamp2${latest.date ? '' : ' hidden'}">Último episodio${latest.date ? ' · ' + esc(fdate(latest.date)) : ''}: <b>${esc(latest.title)}</b></p>` : ''}
-    ${isSp(show) ? '<p class="dlatest">Este podcast solo está en Spotify: suena en su reproductor y no se puede descargar.</p>' : ''}
     <div class="dacts" data-pod="${esc(show.id)}">
       <button class="${on ? 'on' : ''}" data-act="fav">${ico(on ? 'tick' : 'plus')}Mi lista</button>
       ${on ? `<button class="${bell ? 'on' : ''}" data-act="bell">${ico(bell ? 'bell' : 'bell-off')}${bell ? 'Avisos' : 'Silenciado'}</button>` : ''}
@@ -1543,7 +1519,7 @@ function epRow(e) {
     <button class="thumb" data-act="play" aria-label="${cur && playing() ? 'Pausar' : 'Reproducir'}">${img(e.art)}<span class="po ${cur && playing() ? '' : 'p'}">${ico(cur && playing() ? 'pause' : 'play')}</span>${started && total ? `<span class="pb"><i style="width:${clamp(p.p / total * 100, 2, 100).toFixed(1)}%"></i></span>` : ''}</button>
     <button class="tx" data-act="info"><b class="clamp3">${esc(e.title)}</b><small>${done ? ico('tick') + 'Escuchado · ' : ''}${esc(fdate(e.date))}${total ? ' · ' + esc(started ? 'Quedan ' + human(total - p.p) : human(total)) : ''}</small></button>
     <span class="acts"><button class="ib ${q ? 'on' : ''}" data-act="q" aria-label="${q ? 'Quitar de la cola' : 'Añadir a la cola'}">${ico(q ? 'check' : 'qadd')}</button>
-    ${isSp(e) ? '' : dlButton(e.id)}</span></div>
+    ${dlButton(e.id)}</span></div>
     ${e.desc ? `<p class="d clamp3">${esc(e.desc)}</p>` : ''}</li>`;
 }
 function render() {
@@ -1590,7 +1566,6 @@ function load(ep, startAt) {
   setMeta(); loadChapters(ep);
 }
 function play(ep, fromStart) {
-  if (isSp(ep)) return spPlay(ep, fromStart ? 0 : undefined);
   if (pvEp) stopPreview(true);
   if (current?.id === ep.id && audio.src) return resume();
   queue = queue.filter(e => e.id !== ep.id); saveQueue();
@@ -1599,7 +1574,7 @@ function play(ep, fromStart) {
 }
 function resume() {
   if (!current) return;
-  liveStop(); spStop();
+  liveStop();
   if (pvEp) stopPreview(true);
   if (!audio.src) load(current, restorePos);
   awakeStart();
@@ -1648,11 +1623,10 @@ function seek(t) {
 }
 function skip(s) { seek(pos() + s); }
 function next() {
-  if (isSp(queue[0])) return spPlay(queue[0], undefined, true);
   const ep = queue.shift(); saveQueue(); if (ep) play(ep); else render();
 }
 function enqueue(ep, first) {
-  if (SPE.ep?.id === ep.id || !SPE.ep && current?.id === ep.id) return toast('Ya está sonando', 'sound');
+  if (current?.id === ep.id) return toast('Ya está sonando', 'sound');
   queue = queue.filter(e => e.id !== ep.id);
   first ? queue.unshift(ep) : queue.push(ep);
   saveQueue(); toast(first ? 'Sonará a continuación' : 'Añadido a la cola'); render();
@@ -1766,7 +1740,6 @@ async function cacheArt(url) {
   try { const c = await caches.open(IMG_CACHE); if (!(await c.match(url))) await c.put(url, await fetch(url, { mode: 'no-cors' })); } catch {}
 }
 async function download(ep) {
-  if (isSp(ep)) return toast('Spotify no permite descargar aquí', 'x');
   if (downloads[ep.id] || dlActive.has(ep.id)) return;
   if (!('caches' in window) || !window.ReadableStream) return toast('Este navegador no permite descargas', 'x');
   const ctrl = new AbortController();
@@ -1832,10 +1805,9 @@ pv.preload = 'none';
 const PV_LEN = 30;
 let pvEp = null, pvStart = 0, pvResume = false;
 function preview(ep) {
-  if (isSp(ep)) return spPlay(ep);
   if (pvEp?.id === ep.id) return stopPreview();
   if (pvEp) stopPreview(true);
-  liveStop(); spStop();
+  liveStop();
   pvResume = playing(); if (pvResume) pause();
   pvEp = ep;
   const d = ep.dur || 0;
@@ -1890,10 +1862,9 @@ function sleepPlus() {
   sleep.until = Math.min(sleep.until + 15 * 60000, Date.now() + MAX_SLEEP * 60000);
   LS.set('sleep', sleep); renderSleep(); renderPlayer();
 }
-function spSleep() { if (SPE.ep) { try { SPE.ctl ? SPE.ctl.pause() : spStop(); } catch { spStop(); } } }
 function checkSleep() {
   if (sleep.until && Date.now() >= sleep.until) {
-    userPaused = true; audio.pause(); saveProg(); liveStop(); spSleep(); awakeStop();
+    userPaused = true; audio.pause(); saveProg(); liveStop(); awakeStop();
     sleep = { until: 0, end: false }; LS.set('sleep', sleep);
     toast('Temporizador: reproducción detenida', 'moon');
     render(); renderSleep();
@@ -1901,14 +1872,13 @@ function checkSleep() {
 }
 setInterval(checkSleep, 1000);
 document.addEventListener('visibilitychange', () => { checkSleep(); if (document.hidden) saveProg(); });
-addEventListener('pagehide', () => { saveProg(); spSave(true); });
+addEventListener('pagehide', () => { saveProg(); });
 const sleepText = () => sleep.end ? 'Fin episodio' : sleep.until ? clock((sleep.until - Date.now()) / 1000) : 'Temporizador';
 function renderSleepLabels() {
   const on = !!(sleep.until || sleep.end);
   $('#p-sleep-label').textContent = sleepText();
   $('#p-sleep').classList.toggle('on', on);
   $('#mini-moon')?.classList.toggle('hidden', !on);
-  $('#sp-sleep').textContent = sleepText(); $('#sp-sleep').parentElement.classList.toggle('on', on);
   $('#lv-sleep-t').textContent = sleepText(); $('#lv-sleep').classList.toggle('on', on);
   const us = $('#up-sleep'); if (us) { us.textContent = sleepText(); us.parentElement.classList.toggle('on', on); }
   if (sheetOpen === 'sleep') {
@@ -1921,7 +1891,7 @@ $('#presets').innerHTML = [5, 10, 15, 30, 45, 60, 90, 120].map(m => `<button dat
 function renderSleep() {
   $('#sleep-active').classList.toggle('hidden', !(sleep.until || sleep.end));
   $('#sleep-plus').classList.toggle('hidden', !sleep.until);
-  $('#sleep-end').classList.toggle('hidden', !!live.st || !!SPE.ep && !SPE.ctl);
+  $('#sleep-end').classList.toggle('hidden', !!live.st);
   renderSleepLabels();
 }
 
@@ -1942,9 +1912,9 @@ function renderTime() {
 }
 let lastArt = '';
 function renderPlayer() {
-  paintSp(); paintNews();
+  paintNews();
   const has = !!current;
-  $('#mini').classList.toggle('hidden', !has || !!live.st || !!SPE.ep);
+  $('#mini').classList.toggle('hidden', !has || !!live.st);
   renderPreview();
   if (!has) return;
   const pl = playing(), icon = `<svg class="i"><use href="#i-${pl ? 'pause' : 'play'}"/></svg>`;
@@ -2224,7 +2194,6 @@ function liveStart(x) {
   if (live.st?.id === x.id && live.state !== 'error') { openLive(); if (!livePlaying()) liveResume(); return; }
   if (pvEp) stopPreview(true);
   if (playing()) pause();
-  spStop();
   sysPausedAt = 0;
   liveClear();
   live.st = x; live.i = 0; live.sys = 0;
@@ -2432,9 +2401,9 @@ async function loadChapters(e) {
   } catch {} finally { chBusy.delete(e.id); }
 }
 const chIndex = (l, t) => { let i = -1; while (i + 1 < l.length && l[i + 1][0] <= t + .5) i++; return i; };
-function chapterList(e, cur) {
+function chapterList(e) {
   const l = chaptersOf(e); if (!l?.length) return '';
-  const now = cur ?? (current?.id === e.id ? chIndex(l, pos()) : -1);
+  const now = current?.id === e.id ? chIndex(l, pos()) : -1;
   return `<ul class="chl" data-id="${esc(e.id)}">${l.map(([s, n], i) => `<li><button data-act="chap" data-t="${s}"${i === now ? ' aria-current="true"' : ''}><time>${clock(s)}</time><span>${esc(n)}</span></button></li>`).join('')}</ul>`;
 }
 let chNow = -2;
@@ -2448,14 +2417,13 @@ function paintChapter() {
 }
 function renderChap() { if (current) $('#chap-body').innerHTML = `<h3>Capítulos</h3>${chapterList(current)}<p class="hint">Los tiempos los escribe el podcast. Si el episodio lleva anuncios, pueden bailar un poco.</p>`; }
 function playAt(e, t) {
-  if (isSp(e)) return spPlay(e, t);
   if (current?.id === e.id) { if (audio.src && audio.readyState < 1) pendingSeek = t; seek(t); resume(); }
   else { queue = queue.filter(x => x.id !== e.id); saveQueue(); load(e, t); resume(); }
 }
 
 /* ---------- Novedades de la app ----------
    novedades.json lleva la versión publicada y qué cambia. Al cambiar de versión sale un aviso; al cerrarlo no vuelve a salir. */
-const VERSION = '2027-01-01';
+const VERSION = '2027-01-01b';
 let news = null;
 async function checkNews() {
   try {
@@ -2475,132 +2443,6 @@ function paintNews() {
   const host = $(views[tab]); if (host.firstElementChild !== el) { const y = scrollY; host.prepend(el); if (y < 60) scrollTo(0, 0); }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNews(); });
-
-/* ---------- Podcasts que solo están en Spotify ----------
-   Spotify no da el audio a otras apps: aquí suena dentro de su reproductor oficial. Los programas van en spotify.json;
-   también se puede pegar el enlace de otro programa en el buscador (de esos, solo el último episodio). */
-let spData = null;
-const isSp = x => String(x?.showId ?? x?.id ?? '').startsWith('sp:');
-const spLoad = () => spData ||= fetch('spotify.json').then(r => r.ok ? r.json() : Promise.reject()).catch(() => { spData = null; return { shows: [] }; });
-const spPod = s => ({ id: 'sp:' + s.id, title: s.title, author: s.author || '', art: s.art || 'icon-512.png', genre: s.genre || '' });
-const spLast = p => ({ id: 'sp:show:' + p.id.slice(3), title: 'Último episodio', show: p.title, showId: p.id, genre: '', url: '', art: p.art, date: '', dur: 0, desc: 'Spotify pone siempre aquí el episodio más reciente.' });
-async function spSearch(term) {
-  const link = term.match(/open\.spotify\.com\/(?:intl-[\w-]+\/)?show\/([A-Za-z0-9]{22})/), d = await spLoad();
-  if (link) {
-    const s = d.shows.find(x => x.id === link[1]); if (s) return [spPod(s)];
-    const f = favs.find(x => x.id === 'sp:' + link[1]); if (f) return [f];
-    let art = ''; try { art = (await (await fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent('https://open.spotify.com/show/' + link[1]))).json()).thumbnail_url || ''; } catch {}
-    return [{ ...spPod({ id: link[1], title: 'Podcast de Spotify', art }), noName: true }];
-  }
-  const w = norm(term).split(/\s+/).filter(Boolean);
-  return w.join('').length < 3 ? [] : d.shows.filter(s => { const t = norm(s.title + ' ' + s.author); return w.every(x => t.includes(x)); }).map(spPod);
-}
-async function spEpisodes(pod, limit) {
-  const s = (await spLoad()).shows.find(x => 'sp:' + x.id === pod.id);
-  if (!s) return { show: pod, eps: [keepEp(spLast(pod))] };
-  const show = { ...spPod(s), count: s.eps.length };
-  const eps = s.eps.slice(0, limit).map(e => {
-    const id = 'sp:' + e.id;
-    chFeed.set(id, { l: parseChapters(e.x, e.s) });
-    return { id, title: e.t, show: s.title, showId: show.id, genre: s.genre || '', url: '', art: show.art, date: e.d + 'T08:00:00Z', dur: e.s, desc: plain(e.x).slice(0, 600) };
-  });
-  return { show, eps };
-}
-const SPE = { ep: null, ctl: null, ready: false, on: false, p: 0, d: 0, saved: 0, short: false, n: 0 };
-const spUrl = (e, t) => 'https://open.spotify.com/' + (e.id.startsWith('sp:show:') ? 'show/' + e.id.slice(8) : 'episode/' + e.id.slice(3)) + (t ? '?t=' + Math.floor(t) : '');
-let spApi = null, spOpened = false;
-const spScript = () => spApi ||= new Promise((ok, no) => {
-  const s = document.createElement('script'), t = setTimeout(() => no(), 9000);
-  window.onSpotifyIframeApiReady = api => { clearTimeout(t); ok(api); };
-  s.src = 'https://open.spotify.com/embed/iframe-api/v1'; s.async = true; s.onerror = () => { clearTimeout(t); no(); };
-  document.head.appendChild(s);
-}).catch(e => { spApi = null; throw e; });
-function spQuiet() { if (pvEp) stopPreview(true); if (playing()) pause(); liveStop(); awakeStop(); sysPausedAt = 0; }
-async function spPlay(ep, at, auto) {
-  if (navigator.onLine === false) return toast('Spotify necesita conexión', 'x');
-  const playerWas = playerOpen;
-  if (!auto) closeSheets();
-  closePlayer(); closeLive();
-  if (SPE.ep?.id === ep.id && SPE.ctl) { openSp(); if (at != null) { SPE.p = at; SPE.ctl.seek(Math.floor(at)); } return; }
-  spQuiet(); spSave(true);
-  if (!audio.src) try { audio.load(); } catch {} // con este toque iOS deja que la cola siga luego con un podcast normal
-  queue = queue.filter(e => e.id !== ep.id); saveQueue();
-  const o = prog[ep.id], t = at ?? (o && !o.f && o.p > 5 ? o.p - 3 : 0), n = ++SPE.n;
-  Object.assign(SPE, { prev: SPE.ep?.id, over: false, ep: keepEp(ep), on: false, p: t, d: ep.dur || 0, short: false, heard: false });
-  if (!auto || spOpened || playerWas) openSp(); loadChapters(ep).then(() => { if (SPE.n === n) paintSp(); }); render();
-  // Al pasar solo desde la cola se le pide a Spotify que empiece; si iOS no lo deja, queda el aviso de tocar ▶
-  const go = () => { if (auto && SPE.n === n && !SPE.on) try { SPE.ctl.play(); } catch {} };
-  if (SPE.ctl) { SPE.ctl.loadEntity(spUrl(ep, t), false, Math.floor(t)); if (auto) setTimeout(go, 700); return; }
-  $('#sp-frame').innerHTML = '<div id="sp-slot"></div>';
-  try {
-    const api = await spScript(); if (SPE.n !== n) return;
-    api.createController($('#sp-slot'), { url: spUrl(ep, t), width: '100%', height: 352 }, c => {
-      if (SPE.n !== n) return c.destroy();
-      SPE.ctl = c; c.addListener('playback_update', e => spTick(e.data)); c.addListener('ready', go);
-    });
-  } catch {
-    if (SPE.n !== n) return;
-    // Sin la conexión de control: el reproductor funciona igual, pero la app no sabe por dónde vas
-    const f = document.createElement('iframe');
-    f.src = spUrl(ep, t).replace('.com/', '.com/embed/'); f.title = 'Spotify'; f.width = '100%'; f.height = 352; f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-    $('#sp-frame').replaceChildren(f); paintSp();
-  }
-}
-function spTick(x) {
-  if (!SPE.ep || !x || SPE.over && x.isPaused) return;
-  if (SPE.prev && SPE.prev !== SPE.ep.id && String(x.playingURI || '').endsWith(':' + SPE.prev.split(':').at(-1))) return; // aviso atrasado del anterior
-  const on = !x.isPaused, p = (x.position || 0) / 1000, d = (x.duration || 0) / 1000;
-  if (on && !SPE.on) {
-    if (playing() || live.st || awakeWant || pvEp) spQuiet();
-    if (!SPE.heard) { SPE.heard = true; const e = SPE.ep; history = [{ ep: e, at: Date.now() }, ...history.filter(h => h.ep.id !== e.id)].slice(0, 300); LS.set('history', history); }
-  }
-  const was = SPE.on, last = SPE.p; SPE.on = on; if (d) SPE.d = d; if (on) SPE.over = false;
-  if (was && d > 90 && (p >= d - (on ? .3 : 2) || !on && p < 1 && last >= d - 6)) return spEnd();
-  SPE.short = !!(d && d < 45 && SPE.ep.dur > 90);
-  if (p > 0 || on) SPE.p = p;
-  spSave(was && !on);
-  paintSp();
-}
-function spEnd() {
-  const e = SPE.ep; Object.assign(SPE, { on: false, over: true, heard: false, p: 0 });
-  setDone({ ...e, dur: e.dur || SPE.d }, true);
-  if (sleep.end) { sleep = { until: 0, end: false }; LS.set('sleep', sleep); toast('Temporizador: fin del episodio', 'moon'); render(); return; }
-  if (!queue.length) return paintSp();
-  const open = spOpened; next(); if (open && !SPE.ep) openPlayer();
-}
-function spSave(now) {
-  const { ep, p, d } = SPE; if (!ep || !SPE.heard || SPE.short || p < 5 || !now && Date.now() - SPE.saved < 5000) return;
-  SPE.saved = Date.now(); prog[ep.id] = { p, d, f: d > 0 && p >= d - 30, t: Date.now() }; LS.set('prog', prog);
-}
-function spStop() {
-  if (!SPE.ep) return;
-  spSave(true); SPE.n++; try { SPE.ctl?.destroy(); } catch {}
-  $('#sp-frame').innerHTML = ''; Object.assign(SPE, { ep: null, ctl: null, on: false, p: 0, d: 0 });
-  closeSp(); paintSp(); render();
-}
-function openSp() { spOpened = true; const el = $('#spot'); el.classList.add('open'); el.setAttribute('aria-hidden', 'false'); $('#sp-wrap').scrollTop = 0; paintSp(); }
-function closeSp() { spOpened = false; const el = $('#spot'); el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); }
-let spKey = '';
-function paintSp() {
-  const e = SPE.ep; $('#smini').classList.toggle('hidden', !e); if (!e) { spKey = ''; return; }
-  const l = chaptersOf(e) || [], i = l.length ? chIndex(l, SPE.p) : -1, key = [e.id, l.length, i, ...queue.map(q => q.id)].join('|');
-  $('#smini-play').innerHTML = ico(SPE.on ? 'pause' : 'play'); $('#smini-play').setAttribute('aria-label', SPE.on ? 'Pausa' : 'Abrir reproductor');
-  $('#smini-sub').textContent = SPE.on || SPE.heard ? `${clock(SPE.p)} · En Spotify` : 'En Spotify';
-  $('#sp-tip').textContent = SPE.short ? 'Spotify solo da un avance de este episodio. Ábrelo en su app para oírlo entero.' : SPE.heard ? '' : `Toca ▶ en el reproductor de Spotify${SPE.p > 5 ? ` para seguir en ${clock(SPE.p)}` : ''}.`;
-  $('#sp-tip').classList.toggle('hidden', !$('#sp-tip').textContent);
-  if (key === spKey) return; spKey = key;
-  $('#smini-art').src = e.art; $('#smini-title').textContent = $('#sp-title').textContent = e.title; $('#sp-show').textContent = e.show;
-  $('#sp-ext').href = spUrl(e);
-  $('#sp-queue').innerHTML = `<div class="ttl2"><h2>A continuación</h2>${queue.length ? '<button data-act="sp-next">Pasar al siguiente</button>' : ''}</div>${queue.length ? queueList() : '<p class="hint" style="margin:0 2px">La cola está vacía.</p>'}`;
-  $('#sp-chaps').innerHTML = l.length ? '<p class="chh">Capítulos</p>' + chapterList(e, i) : '';
-}
-$('#sp-close').addEventListener('click', closeSp);
-$('#sp-ext').addEventListener('click', () => { try { SPE.ctl?.pause(); } catch {} });
-$('#sp-stop').addEventListener('click', spStop);
-$('#smini-open').addEventListener('click', openSp);
-$('#smini-x').addEventListener('click', spStop);
-// Empezar solo lo permite iOS desde el propio reproductor de Spotify; pausar sí se puede desde fuera
-$('#smini-play').addEventListener('click', () => { if (SPE.on) SPE.ctl?.pause(); else openSp(); });
 
 /* ---------- Copia de seguridad ----------
    Un archivo con todo lo guardado (todos los perfiles). No lleva el audio descargado ni lo que la app vuelve a bajar sola. */
@@ -2649,7 +2491,7 @@ async function openBackup(file) {
 }
 function restoreBackup() {
   if (!bkData) return;
-  audio.pause(); liveStop(); spStop(); awakeStop();
+  audio.pause(); liveStop(); awakeStop();
   frozen = true; // nada de lo que hay en memoria debe pisar lo restaurado antes de recargar
   const old = {}; for (const k of backupKeys()) old[k] = localStorage.getItem(k);
   try {
@@ -2702,7 +2544,7 @@ function renderUp() {
     <div class="pbottom"><button class="pill" data-act="rate" aria-label="Velocidad">${String(rate).replace('.', ',')}×</button>
       <button class="pill${on ? ' on' : ''}" data-act="sleep">${ico('moon')}<span id="up-sleep">${esc(sleepText())}</span></button></div>
     <div class="esg">
-      ${isSp(e) ? '' : `<button data-act="dl-sheet">${downloads[e.id] ? ico('dl-done') + 'Borrar descarga' : dlActive.has(e.id) ? ico('stop') + 'Cancelar descarga' : ico('dl') + 'Descargar'}</button>`}
+      <button data-act="dl-sheet">${downloads[e.id] ? ico('dl-done') + 'Borrar descarga' : dlActive.has(e.id) ? ico('stop') + 'Cancelar descarga' : ico('dl') + 'Descargar'}</button>
       <button data-act="done">${ico(done ? 'tick' : 'check')}${done ? 'No escuchado' : 'Marcar escuchado'}</button>
       <button data-act="cast">${ico('cast')}Altavoz</button>
       <button data-act="info">${ico('info')}Detalles</button>
@@ -2715,16 +2557,16 @@ function renderEpSheet(e) {
   const p = prog[e.id], done = p?.f, q = inQueue(e.id), started = p && !done && p.p > 30;
   const isCur = current?.id === e.id && playing(), isPv = pvEp?.id === e.id, total = e.dur || p?.d || 0;
   $('#ep-body').innerHTML = `<div data-id="${esc(e.id)}">
-    <div class="esh">${img(e.art)}<span class="tx"><small>${esc(e.show)}</small><b class="clamp3"></b><small>${esc(fdate(e.date))}${total ? ' · ' + esc(started ? 'Quedan ' + human(total - p.p) : human(total)) : ''}${done ? ' · Escuchado' : ''}</small>${spTag(e)}</span>
+    <div class="esh">${img(e.art)}<span class="tx"><small>${esc(e.show)}</small><b class="clamp3"></b><small>${esc(fdate(e.date))}${total ? ' · ' + esc(started ? 'Quedan ' + human(total - p.p) : human(total)) : ''}${done ? ' · Escuchado' : ''}</small></span>
       <button class="x" data-act="close" aria-label="Cerrar">${ico('x')}</button></div>
     ${e.desc ? `<p class="esd"></p>` : '<div style="height:16px"></div>'}
     <div class="esb"><button class="pbtn" data-act="play">${ico(isCur ? 'pause' : 'play')}${isCur ? 'Pausar' : started ? 'Reanudar' : 'Reproducir'}</button>
-      ${isSp(e) ? '' : `<button class="gbtn" data-act="pv">${ico(isPv ? 'stop' : 'sound')}${isPv ? 'Parar' : 'Vista previa'}</button>`}</div>
+      <button class="gbtn" data-act="pv">${ico(isPv ? 'stop' : 'sound')}${isPv ? 'Parar' : 'Vista previa'}</button></div>
     <div class="esg">
       <button data-act="q-next">${ico('up')}A continuación</button>
       <button data-act="q">${ico(q ? 'check' : 'qadd')}${q ? 'Quitar de la cola' : 'Añadir a la cola'}</button>
       <button data-act="done">${ico(done ? 'tick' : 'check')}${done ? 'No escuchado' : 'Marcar escuchado'}</button>
-      ${isSp(e) ? '' : `<button data-act="dl-sheet">${downloads[e.id] ? ico('dl-done') + 'Borrar descarga' : dlActive.has(e.id) ? ico('stop') + 'Cancelar descarga' : ico('dl') + 'Descargar'}</button>`}
+      <button data-act="dl-sheet">${downloads[e.id] ? ico('dl-done') + 'Borrar descarga' : dlActive.has(e.id) ? ico('stop') + 'Cancelar descarga' : ico('dl') + 'Descargar'}</button>
       <button data-act="goto">${ico('info')}Ver podcast</button>
     </div>${chaptersOf(e)?.length ? '<p class="chh">Capítulos</p>' + chapterList(e) : ''}</div>`;
   $('#ep-body .esh b').textContent = e.title;
@@ -2741,16 +2583,8 @@ document.addEventListener('click', async e => {
   const podId = b.closest('[data-pod]')?.dataset.pod, pod = podId && POD.get(podId);
   switch (act) {
     case 'open': if (pod) openPodcast(pod); break;
-    case 'sp-last': if (detailPod) spPlay(spLast(cache.get(detailPod.id)?.show || detailPod)); break;
     case 'news-x': GLS.set('news', news.v); paintNews(); break;
-    case 'news-load': saveProg(); spSave(true); location.reload(); break;
-    case 'sp-paste': {
-      let t = ''; try { t = await navigator.clipboard.readText(); } catch {}
-      if (!/spotify\.com\/|spotify\.link\//i.test(t)) { t = prompt('Pega aquí el enlace del podcast en Spotify', ''); if (!t) break; }
-      $('#q').value = t.trim(); clearTimeout(searchT); doSearch(); scrollTo(0, 0); break;
-    }
-    case 'sp-next': next(); break;
-    case 'sp-open': openSp(); break;
+    case 'news-load': saveProg(); location.reload(); break;
     case 'explore': showTab('search'); setTimeout(() => $('#q').focus(), 50); break;
     case 'toggle': toggle(); break;
     case 'close': closeSheets(); break;
@@ -2783,19 +2617,18 @@ document.addEventListener('click', async e => {
       const p = (detailOpen && cache.get(detailPod?.id)?.show?.id == podId) ? cache.get(detailPod.id).show : pod;
       if (!p) break;
       if (isFav(p.id)) { favs = favs.filter(f => f.id !== p.id); toast('Quitado de Mi lista', 'x'); }
-      else { if (p.noName) { const n = prompt('¿Cómo se llama este podcast?', ''); if (n === null) break; p.title = n.trim().slice(0, 80) || p.title; delete p.noName; }
-        favs.unshift({ id: p.id, title: p.title, author: p.author, art: p.art }); keepPod(p); toast('Añadido a Mi lista', 'tick'); }
+      else { favs.unshift({ id: p.id, title: p.title, author: p.author, art: p.art }); keepPod(p); toast('Añadido a Mi lista', 'tick'); }
       LS.set('favs', favs); updateBadges(); render(); loadFeed(); pushSoon(); break;
     }
     case 'bell': {
-      const id = podId?.startsWith('sp:') ? podId : +podId; if (!id) break;
+      const id = +podId; if (!id) break;
       if (muted.includes(id)) { muted = muted.filter(x => x !== id); toast('Avisos activados para este podcast', 'bell'); }
       else { muted.push(id); toast('Avisos silenciados para este podcast', 'bell-off'); }
       LS.set('muted', muted); updateBadges(); render(); pushSoon(); break;
     }
     case 'share': {
       const p = cache.get(detailPod?.id)?.show || detailPod; if (!p) break;
-      const url = isSp(p) ? 'https://open.spotify.com/show/' + p.id.slice(3) : `https://podcasts.apple.com/es/podcast/id${p.id}`;
+      const url = `https://podcasts.apple.com/es/podcast/id${p.id}`;
       try { if (navigator.share) await navigator.share({ title: p.title, url }); else { await navigator.clipboard.writeText(url); toast('Enlace copiado'); } } catch {}
       break;
     }
@@ -2889,7 +2722,7 @@ const dragPanel = (el, close, { up = false, ok = () => true } = {}) => {
   el.addEventListener('touchstart', e => {
     cancel();
     if (e.touches.length > 1 || e.target.closest('input,.grip,select') || !ok()) return;
-    const w = e.target.closest('.pwrap,.lvw,#sp-wrap') || el, t = e.touches[0];
+    const w = e.target.closest('.pwrap,.lvw') || el, t = e.touches[0];
     a = { x: t.clientX, y: t.clientY, ly: t.clientY, t: e.timeStamp, v: 0, top: w.scrollTop <= 1, bot: w.scrollTop + w.clientHeight >= w.scrollHeight - 2 };
     // Si el panel se repinta a mitad del gesto, los eventos solo le llegan al elemento tocado
     if (e.target !== el) {
@@ -2902,7 +2735,6 @@ const dragPanel = (el, close, { up = false, ok = () => true } = {}) => {
   el.addEventListener('touchend', end, { passive: false });
   el.addEventListener('touchcancel', cancel);
 };
-dragPanel($('#spot'), closeSp);
 dragPanel($('#live'), closeLive, { ok: () => !$('#live').classList.contains('max') });
 dragPanel($('#player'), closePlayer, { up: true });
 document.querySelectorAll('.sheet').forEach(el => dragPanel(el, () => closeSheets()));
@@ -2938,7 +2770,7 @@ const paintAwake = () => { $('#set-awake').setAttribute('aria-checked', String(a
 $('#set-awake').addEventListener('click', () => { awakeOn = !awakeOn; GLS.set('awake', awakeOn); paintAwake(); msHandlers(); awakeOn && playing() ? awakeStart() : awakeOn || awakeStop(); });
 paintAwake();
 $('#open-settings').addEventListener('click', () => openSheet('settings'));
-addEventListener('keydown', e => { if (e.key === 'Escape') { sheetOpen ? closeSheets() : liveOpen ? ($('#live').classList.contains('max') ? $('#lv-exit').click() : closeLive()) : spOpened ? closeSp() : playerOpen && closePlayer(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') { sheetOpen ? closeSheets() : liveOpen ? ($('#live').classList.contains('max') ? $('#lv-exit').click() : closeLive()) : playerOpen && closePlayer(); } });
 
 /* ---------- Perfiles ---------- */
 const avHtml = (p, cls = '') => `<span class="av ${cls}" style="--c:${AV_COLORS[p.color] || AV_COLORS.red}">${esc((p.name || '?').trim().charAt(0).toUpperCase())}</span>`;
@@ -3042,9 +2874,8 @@ async function doSearch() {
   results = null; searchErr = false;
   if (!term) { searching = false; return renderSearch(); }
   searching = true; renderSearch();
-  const link = /spotify\.(?:com|link)\//i.test(term);
-  const [a, s] = await Promise.allSettled([link ? [] : API.search(term), spSearch(term)]);
-  if (id === searchId) { const x = s.value || []; if (a.status === 'rejected' && !x.length) searchErr = true; else results = [...x, ...(a.value || [])]; }
+  let r = null; try { r = await API.search(term); } catch {}
+  if (id === searchId) { if (r) results = r; else searchErr = true; }
   if (id === searchId) { searching = false; renderSearch(); }
 }
 $('#q').addEventListener('input', () => { clearTimeout(searchT); searchT = setTimeout(doSearch, 380); });

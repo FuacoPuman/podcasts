@@ -17,7 +17,7 @@ wait "$w" || { cat "$tmp/worker.log"; echo "Fallan las pruebas del servidor: no 
 
 # Solo lo que necesita la app. Si se añade un archivo de otro tipo, hay que ponerlo aquí
 mkdir "$tmp/sitio"
-cp ./*.html sw.js ./*.webmanifest directo.json novedades.json spotify.json ./*.png "$tmp/sitio/"
+cp ./*.html sw.js ./*.webmanifest directo.json novedades.json ./*.png "$tmp/sitio/"
 python3 - "$tmp/sitio" <<'PY'
 import sys, pathlib
 def sub(name, pairs):

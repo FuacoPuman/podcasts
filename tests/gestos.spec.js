@@ -25,7 +25,7 @@ const playing = { 'pod.current': ep(0), 'pod.queue': Array.from({ length: 8 }, (
 
 const panels = [
   ['#settings-sheet', () => openSheet('settings')], ['#up-sheet', () => openSheet('up')], ['#player', () => openPlayer()],
-  ['#live', () => document.querySelector('#live').classList.add('open')], ['#spot', () => document.querySelector('#spot').classList.add('open')]
+  ['#live', () => document.querySelector('#live').classList.add('open')]
 ];
 for (const [s, open] of panels) {
   test(`${s}: sigue al dedo, vuelve si es corto y se cierra si es largo o rápido`, async ({ app }) => {

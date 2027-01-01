@@ -12,7 +12,6 @@ Reproductor de podcasts en español, con radio y televisión en directo, pensado
 - **Reproductor**: cola, velocidad, capítulos, temporizador de apagado y AirPlay.
 - **Sin conexión**: descarga episodios y escúchalos sin internet.
 - **Radio y TV**: canales y emisoras en directo, con guía de programación.
-- **Spotify**: programas que solo están allí, dentro de su reproductor oficial.
 - **Perfiles**: hasta 6, cada uno con su lista, historial, descargas, progreso y cola.
 - **A tu gusto**: tema oscuro, claro o automático, y copia de seguridad en un archivo.
 
@@ -30,7 +29,7 @@ Para actualizarla, ciérrala del todo y vuelve a abrirla con conexión.
 
 En iPhone, los avisos solo funcionan si abres la app desde el icono de la pantalla de inicio. Actívalos en Novedades o en Ajustes. La app busca episodios nuevos al abrirla y cada vez que vuelves a ella. Al tocar un aviso se abre la ficha del episodio en Novedades.
 
-También pueden llegar con la app cerrada, normalmente en una media hora. Hace falta un pequeño servidor (carpeta `worker/`), cuya dirección se pega una vez en Ajustes > Avisos de nuevos episodios. El servidor mira el RSS de tus podcasts y avisa al móvil. Solo recibe el nombre y el RSS de los podcasts sin silenciar del perfil activo, y la dirección a la que enviar los avisos: ni historial ni perfiles. Al desactivarlos en Ajustes, se borra todo. Los podcasts de Spotify solo avisan al abrir la app.
+También pueden llegar con la app cerrada, normalmente en una media hora. Hace falta un pequeño servidor (carpeta `worker/`), cuya dirección se pega una vez en Ajustes > Avisos de nuevos episodios. El servidor mira el RSS de tus podcasts y avisa al móvil. Solo recibe el nombre y el RSS de los podcasts sin silenciar del perfil activo, y la dirección a la que enviar los avisos: ni historial ni perfiles. Al desactivarlos en Ajustes, se borra todo.
 
 ## Descargas y sin conexión
 
@@ -46,7 +45,7 @@ El botón de emisión del reproductor abre el selector de AirPlay del iPhone (al
 ## Notas
 
 - Si borras los datos de Safari, se borran también los favoritos y la cola.
-- Los podcasts exclusivos de Podimo o Audible no se pueden escuchar aquí. Los de Spotify, sí, con [algunos límites](#podcasts-que-solo-están-en-spotify).
+- Los podcasts exclusivos de Spotify, Podimo o Audible no se pueden escuchar aquí.
 - Cada podcast muestra sus últimos 200 episodios.
 
 ## Cola, vista y orden
@@ -75,13 +74,6 @@ iOS duerme las apps web poco después de una pausa. Para que respondan los AirPo
 
 - Ajustes > Copia de seguridad: «Guardar copia» crea un archivo con listas, historial, cola, progreso, favoritos de radio y TV, ajustes y perfiles. «Restaurar copia» sustituye lo que haya en el dispositivo. El audio descargado no va en la copia.
 - Capítulos: si la descripción de un episodio trae tiempos (0:00 Trailer…), salen en la ficha y en el reproductor. Con anuncios insertados pueden desviarse un poco.
-
-## Podcasts que solo están en Spotify
-
-- `spotify.json` lleva El Camino de Mario con sus 24 episodios (hasta el 28-12-2026). Sale al buscarlo y se puede añadir a Mi lista.
-- Suena dentro del reproductor oficial de Spotify: hay que tocar ▶ en él. La app guarda por dónde vas, el historial y los capítulos, y el temporizador lo pausa. Puede ir en la cola, mezclado con los demás. No hay descargas ni velocidad.
-- «Lo último en Spotify» pone siempre el episodio más reciente, aunque todavía no esté en la lista. La lista y los avisos solo se actualizan al cambiar `spotify.json`.
-- Para otro programa: pega en el buscador su enlace (open.spotify.com/show/…). De esos solo se puede poner el último episodio.
 
 ## Desarrollo
 
@@ -114,7 +106,6 @@ PRUEBA_URL="https://tu-direccion-de-prueba"
 | `index.html` | La app entera: HTML, CSS y JavaScript |
 | `sw.js` | Avisos, uso sin conexión y carátulas de lo descargado |
 | `directo.json` | Lista de canales y emisoras |
-| `spotify.json` | Programas de Spotify con sus episodios |
 | `novedades.json` | Versión publicada y cambios que salen en el aviso |
 | `manifest.webmanifest` | Nombre y aspecto de la app instalada |
 | `icon-*.png`, `apple-touch-icon*.png` | Iconos |

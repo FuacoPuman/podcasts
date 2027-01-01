@@ -84,12 +84,43 @@ test('un archivo que no es una copia no cambia nada', async ({ app }) => {
   expect(await p.evaluate(() => JSON.parse(localStorage.getItem('pod.favs')).length)).toBe(1);
 });
 
-test('los podcasts de Spotify salen al buscarlos, con sus episodios', async ({ app }) => {
-  const n = JSON.parse(fs.readFileSync('spotify.json', 'utf8')).shows[0].eps.length;
+test('lo que quedaba de Spotify se borra en todos los perfiles, y lo demás se queda', async ({ app }) => {
+  const sp = { id: 'sp:abc', title: 'De Spotify', author: 'X', art: 'icon-192.png' }, spEp = { ...ep(9), id: 'sp:xyz', showId: 'sp:abc' }, now = Date.now();
+  const data = x => ({
+    [x + 'favs']: [sp, pod(0)], [x + 'queue']: [spEp, ep(1)], [x + 'recent']: [spEp, ep(1)], [x + 'history']: [{ ep: spEp, at: now }, { ep: ep(1), at: now }],
+    [x + 'muted']: ['sp:abc', 1001], [x + 'notified']: ['sp:xyz', 'e1'], [x + 'prog']: { 'sp:xyz': { p: 50, d: 100, t: now }, e1: { p: 50, d: 100, t: now } },
+    [x + 'feed']: { t: now, key: 'x', eps: [spEp, ep(1)] }, [x + 'current']: spEp
+  });
+  const p = await app({ ...data('pod.'), ...data('pod.p.p2.'), 'pod.g.profiles': [{ id: 'main', name: 'Uno', color: 'red' }, { id: 'p2', name: 'Dos', color: 'blue' }], 'pod.g.chap': { 'sp:xyz': { l: [], at: now }, e1: { l: [], at: now } }, 'pod.g.descs': { 'sp:abc': { d: 'x', at: now }, 1000: { d: 'y', at: now } } });
+  const left = await p.evaluate(() => Object.fromEntries(Object.entries(localStorage).map(([k, v]) => [k, JSON.parse(v)])));
+  expect(JSON.stringify(left)).not.toContain('"sp:');
+  for (const x of ['pod.', 'pod.p.p2.']) {
+    expect(left[x + 'favs'].map(f => f.id)).toEqual([1000]);
+    expect(left[x + 'queue'].map(e => e.id)).toEqual(['e1']);
+    expect(left[x + 'recent'].map(e => e.id)).toEqual(['e1']);
+    expect(left[x + 'history'].map(h => h.ep.id)).toEqual(['e1']);
+    expect(left[x + 'muted']).toEqual([1001]);
+    expect(left[x + 'notified']).toContain('e1');
+    expect(Object.keys(left[x + 'prog'])).toEqual(['e1']);
+    expect(left[x + 'current']).toBe(null);
+  }
+  expect(left['pod.p.p2.feed'].eps.map(e => e.id)).toEqual(['e1']);
+  expect(Object.keys(left['pod.g.chap'])).toEqual(['e1']);
+  expect(Object.keys(left['pod.g.descs'])).toEqual(['1000']);
+});
+
+test('buscar enseña los podcasts de Apple y nada de Spotify', async ({ app }) => {
   const p = await app({ 'pod.tab2': 'search' });
-  await p.locator('#q').fill('camino de mario');
-  await p.locator('#search-body .pc', { hasText: 'El Camino de Mario' }).click();
-  await expect(p.locator('#detail-body .nep')).toHaveCount(n);
+  await p.locator('#q').fill('programa');
+  await expect(p.locator('#search-body .pc')).toHaveCount(40);
+  await expect(p.locator('#search-body')).not.toContainText('Spotify');
+});
+
+test('si la búsqueda falla, lo dice', async ({ app, page }) => {
+  const p = await app({ 'pod.tab2': 'search' });
+  await page.route('https://itunes.apple.com/search*', r => r.abort());
+  await p.locator('#q').fill('programa');
+  await expect(p.locator('#search-body')).toContainText('No se pudo buscar');
 });
 
 test('se borra el registro de audio que guardaban versiones anteriores', async ({ app }) => {
